@@ -5277,6 +5277,234 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Prochain : {chapter}'**
   String detailProgressNext(int chapter);
+
+  /// Bouton « Voir plus » de la section Dernières lectures
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir tout l’historique'**
+  String get statsHistorySeeAll;
+
+  /// Titre de la page historique de lecture
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique de lecture'**
+  String get readingHistoryTitle;
+
+  /// Historique vide : titre
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune lecture enregistrée'**
+  String get readingHistoryEmptyTitle;
+
+  /// Historique vide : explication
+  ///
+  /// In fr, this message translates to:
+  /// **'Les chapitres que vous terminez apparaîtront ici, jour par jour.'**
+  String get readingHistoryEmptySubtitle;
+
+  /// Échec du premier chargement de l'historique
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger l’historique.'**
+  String get readingHistoryLoadError;
+
+  /// Échec du chargement de la page suivante
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger la suite.'**
+  String get readingHistoryLoadMoreError;
+
+  /// Section chiffres clés des statistiques
+  ///
+  /// In fr, this message translates to:
+  /// **'En un coup d’œil'**
+  String get statsKeyFiguresTitle;
+
+  /// Carte : chapitres sur 7 jours
+  ///
+  /// In fr, this message translates to:
+  /// **'7 derniers jours'**
+  String get statsLast7Days;
+
+  /// Carte : chapitres ce mois-ci
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce mois-ci'**
+  String get statsThisMonth;
+
+  /// Sous-titre : chapitres du mois précédent
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} le mois dernier'**
+  String statsPreviousMonthCompare(int count);
+
+  /// Carte : série de jours consécutifs en cours
+  ///
+  /// In fr, this message translates to:
+  /// **'Série en cours'**
+  String get statsCurrentStreak;
+
+  /// Sous-titre : record de jours consécutifs
+  ///
+  /// In fr, this message translates to:
+  /// **'Record : {count} j'**
+  String statsLongestStreak(int count);
+
+  /// Nombre de jours avec pluralisation
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{0 jour} =1{1 jour} other{{count} jours}}'**
+  String statsDaysCount(int count);
+
+  /// Carte : jours actifs sur 30 jours
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours actifs (30 j)'**
+  String get statsActiveDays;
+
+  /// Sous-titre : moyenne de chapitres par jour actif
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} chap. par jour actif'**
+  String statsAveragePerDay(String value);
+
+  /// Section graphique mensuel
+  ///
+  /// In fr, this message translates to:
+  /// **'Activité sur 12 mois'**
+  String get statsMonthlyTitle;
+
+  /// Section répartition par jour de semaine
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos jours de lecture'**
+  String get statsWeekdayTitle;
+
+  /// Section séries les plus lues
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries les plus lues'**
+  String get statsTopSeriesTitle;
+
+  /// Titre de la page calendrier des sorties
+  ///
+  /// In fr, this message translates to:
+  /// **'Calendrier des sorties'**
+  String get releaseCalendarTitle;
+
+  /// Étiquette : date estimée, pas officielle
+  ///
+  /// In fr, this message translates to:
+  /// **'Estimé'**
+  String get releaseCalendarEstimated;
+
+  /// Niveau de confiance élevé
+  ///
+  /// In fr, this message translates to:
+  /// **'Confiance élevée'**
+  String get releaseCalendarConfidenceHigh;
+
+  /// Niveau de confiance moyen
+  ///
+  /// In fr, this message translates to:
+  /// **'Confiance moyenne'**
+  String get releaseCalendarConfidenceMedium;
+
+  /// Niveau de confiance faible
+  ///
+  /// In fr, this message translates to:
+  /// **'Confiance faible'**
+  String get releaseCalendarConfidenceLow;
+
+  /// Chapitre attendu
+  ///
+  /// In fr, this message translates to:
+  /// **'Chapitre {chapter} attendu'**
+  String releaseCalendarNextChapter(String chapter);
+
+  /// Rythme calé sur un jour (nom du jour fourni)
+  ///
+  /// In fr, this message translates to:
+  /// **'Rythme : le {weekday}'**
+  String releaseCalendarRhythmWeekday(String weekday);
+
+  /// Rythme en jours
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =1{Tous les jours} other{Tous les {days} jours}}'**
+  String releaseCalendarRhythmEvery(int days);
+
+  /// La sortie attendue n'est pas arrivée à la date prévue
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard sur son rythme'**
+  String get releaseCalendarLate;
+
+  /// Libellé du jour suivant
+  ///
+  /// In fr, this message translates to:
+  /// **'Demain'**
+  String get releaseCalendarTomorrow;
+
+  /// Calendrier vide : titre
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune sortie estimée'**
+  String get releaseCalendarEmptyTitle;
+
+  /// Calendrier vide : explication
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune série de votre bibliothèque n’a un rythme assez régulier pour les prochains jours.'**
+  String get releaseCalendarEmptySubtitle;
+
+  /// Avertissement : dates estimées
+  ///
+  /// In fr, this message translates to:
+  /// **'Dates estimées d’après les sorties passées : une pause ou un retard peut les décaler.'**
+  String get releaseCalendarDisclaimer;
+
+  /// Section : séries sans estimation
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans estimation'**
+  String get releaseCalendarNotPredictedTitle;
+
+  /// Compteur : estimées après l'horizon
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard : {count}'**
+  String releaseCalendarBeyond(int count);
+
+  /// Compteur : rythme irrégulier
+  ///
+  /// In fr, this message translates to:
+  /// **'Rythme irrégulier : {count}'**
+  String releaseCalendarIrregular(int count);
+
+  /// Compteur : séries en pause
+  ///
+  /// In fr, this message translates to:
+  /// **'En pause : {count}'**
+  String releaseCalendarHiatus(int count);
+
+  /// Compteur : pas assez de sorties connues
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas assez de sorties connues : {count}'**
+  String releaseCalendarInsufficient(int count);
+
+  /// Compteur : séries terminées
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminées : {count}'**
+  String releaseCalendarCompleted(int count);
+
+  /// Échec du chargement du calendrier
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger le calendrier.'**
+  String get releaseCalendarLoadError;
 }
 
 class _AppLocalizationsDelegate

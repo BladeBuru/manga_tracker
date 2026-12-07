@@ -168,7 +168,10 @@
 - ✅ Top genres les plus consultés *(Phase 2)*
 - ✅ Taux de complétion + dernière lecture + ancienneté du compte *(Phase 2)*
 - ✅ Stats v2 : graphique d'activité hebdo + historique des dernières lectures + genres *(livré sprint social/stats, v0.11.x)*
-- ⏳ Streak de lecture
+- 🔵 Chiffres clés (7 jours, mois vs mois précédent, série de jours + record, jours actifs), activité sur 12 mois, jours de lecture, séries les plus lues, genres avec décomptes *(2026-12, branche `feat/historique-calendrier` — non fusionnée)*
+- 🔵 Historique complet paginé, groupé par jour, lisible hors ligne (`/stats/history`) *(2026-12, même branche)*
+- 🔵 Streak de lecture *(série en cours + record dans les chiffres clés, 2026-12)*
+- 🔵 Calendrier des sorties estimées de la bibliothèque (`/release-calendar`) *(2026-12, même branche — l'API doit être déployée d'abord, et le calendrier se remplit au fil des nuits)*
 - ⏳ Progression vers un objectif personnel
 
 ### ✅ Status de lectures (reading / readLater / completed / caughtUp / dropped)

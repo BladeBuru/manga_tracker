@@ -14,6 +14,8 @@ import 'package:mangatracker/features/stats/widgets/stats_history_section.dart';
 import 'package:mangatracker/features/stats/widgets/stats_offline_banner.dart';
 import 'package:mangatracker/features/stats/widgets/stats_overview_section.dart';
 import 'package:mangatracker/features/stats/widgets/stats_status_section.dart';
+import 'package:mangatracker/features/stats/widgets/stats_insights_sections.dart';
+import 'package:mangatracker/features/stats/widgets/stats_key_figures_section.dart';
 import 'package:mangatracker/l10n/app_localizations.dart';
 import 'package:mangatracker/core/router/navigation_helpers.dart';
 import 'package:mangatracker/core/components/app_back_button.dart';
@@ -165,6 +167,9 @@ class _StatsContent extends StatelessWidget {
                 emptyDash: '—',
               ),
               const SizedBox(height: 22),
+              // Chiffres clés du journal de lecture (2026-12).
+              StatsKeyFiguresSection(activity: stats.activity),
+              const SizedBox(height: 22),
               StatsStatusSection(byStatus: stats.mangasByStatus),
               const SizedBox(height: 22),
               // Stats v2 : activité hebdo + historique (journal de lecture).
@@ -172,7 +177,12 @@ class _StatsContent extends StatelessWidget {
               const SizedBox(height: 22),
               StatsHistorySection(history: stats.readingHistory),
               const SizedBox(height: 22),
-              StatsGenresSection(topGenres: stats.topGenres),
+              // 12 mois, jours de la semaine, séries les plus lues (2026-12).
+              StatsInsightsSections(stats: stats),
+              StatsGenresSection(
+                topGenres: stats.topGenres,
+                genreCounts: stats.genreCounts,
+              ),
               const SizedBox(height: 24),
             ],
           );

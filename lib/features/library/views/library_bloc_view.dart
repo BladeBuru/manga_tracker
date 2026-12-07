@@ -173,6 +173,8 @@ class _LibraryBlocViewState extends State<LibraryBlocView> {
               isCardView: _isCardView,
               onToggleDownloadedFilter: _toggleDownloadedOnly,
               onOpenDownloads: _openDownloads,
+              onOpenCalendar: () => context.push('/release-calendar'),
+              openCalendarTooltip: l10n?.releaseCalendarTitle,
               onToggleView: () {
                 setState(() {
                   _isCardView = !_isCardView;

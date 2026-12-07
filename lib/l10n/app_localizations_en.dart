@@ -3059,4 +3059,158 @@ class AppLocalizationsEn extends AppLocalizations {
   String detailProgressNext(int chapter) {
     return 'Next: $chapter';
   }
+
+  @override
+  String get statsHistorySeeAll => 'See full history';
+
+  @override
+  String get readingHistoryTitle => 'Reading history';
+
+  @override
+  String get readingHistoryEmptyTitle => 'No reading recorded yet';
+
+  @override
+  String get readingHistoryEmptySubtitle =>
+      'Chapters you finish will appear here, day by day.';
+
+  @override
+  String get readingHistoryLoadError => 'Couldn\'t load the history.';
+
+  @override
+  String get readingHistoryLoadMoreError => 'Couldn\'t load more.';
+
+  @override
+  String get statsKeyFiguresTitle => 'At a glance';
+
+  @override
+  String get statsLast7Days => 'Last 7 days';
+
+  @override
+  String get statsThisMonth => 'This month';
+
+  @override
+  String statsPreviousMonthCompare(int count) {
+    return '$count last month';
+  }
+
+  @override
+  String get statsCurrentStreak => 'Current streak';
+
+  @override
+  String statsLongestStreak(int count) {
+    return 'Best: $count d';
+  }
+
+  @override
+  String statsDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+      zero: '0 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsActiveDays => 'Active days (30 d)';
+
+  @override
+  String statsAveragePerDay(String value) {
+    return '$value ch. per active day';
+  }
+
+  @override
+  String get statsMonthlyTitle => 'Last 12 months';
+
+  @override
+  String get statsWeekdayTitle => 'Your reading days';
+
+  @override
+  String get statsTopSeriesTitle => 'Most read series';
+
+  @override
+  String get releaseCalendarTitle => 'Release calendar';
+
+  @override
+  String get releaseCalendarEstimated => 'Estimated';
+
+  @override
+  String get releaseCalendarConfidenceHigh => 'High confidence';
+
+  @override
+  String get releaseCalendarConfidenceMedium => 'Medium confidence';
+
+  @override
+  String get releaseCalendarConfidenceLow => 'Low confidence';
+
+  @override
+  String releaseCalendarNextChapter(String chapter) {
+    return 'Chapter $chapter expected';
+  }
+
+  @override
+  String releaseCalendarRhythmWeekday(String weekday) {
+    return 'Usually on $weekday';
+  }
+
+  @override
+  String releaseCalendarRhythmEvery(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Every $days days',
+      one: 'Every day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get releaseCalendarLate => 'Behind its usual schedule';
+
+  @override
+  String get releaseCalendarTomorrow => 'Tomorrow';
+
+  @override
+  String get releaseCalendarEmptyTitle => 'No estimated releases';
+
+  @override
+  String get releaseCalendarEmptySubtitle =>
+      'None of your library series has a regular enough pace for the coming days.';
+
+  @override
+  String get releaseCalendarDisclaimer =>
+      'Dates are estimated from past releases: a break or delay can shift them.';
+
+  @override
+  String get releaseCalendarNotPredictedTitle => 'Not estimated';
+
+  @override
+  String releaseCalendarBeyond(int count) {
+    return 'Later: $count';
+  }
+
+  @override
+  String releaseCalendarIrregular(int count) {
+    return 'Irregular pace: $count';
+  }
+
+  @override
+  String releaseCalendarHiatus(int count) {
+    return 'On hiatus: $count';
+  }
+
+  @override
+  String releaseCalendarInsufficient(int count) {
+    return 'Not enough known releases: $count';
+  }
+
+  @override
+  String releaseCalendarCompleted(int count) {
+    return 'Completed: $count';
+  }
+
+  @override
+  String get releaseCalendarLoadError => 'Couldn\'t load the calendar.';
 }

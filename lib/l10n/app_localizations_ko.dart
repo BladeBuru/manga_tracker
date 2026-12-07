@@ -2952,4 +2952,154 @@ class AppLocalizationsKo extends AppLocalizations {
   String detailProgressNext(int chapter) {
     return '다음: $chapter화';
   }
+
+  @override
+  String get statsHistorySeeAll => '전체 기록 보기';
+
+  @override
+  String get readingHistoryTitle => '읽기 기록';
+
+  @override
+  String get readingHistoryEmptyTitle => '아직 읽은 기록이 없습니다';
+
+  @override
+  String get readingHistoryEmptySubtitle => '다 읽은 챕터가 날짜별로 여기에 표시됩니다.';
+
+  @override
+  String get readingHistoryLoadError => '기록을 불러올 수 없습니다.';
+
+  @override
+  String get readingHistoryLoadMoreError => '더 불러올 수 없습니다.';
+
+  @override
+  String get statsKeyFiguresTitle => '한눈에 보기';
+
+  @override
+  String get statsLast7Days => '최근 7일';
+
+  @override
+  String get statsThisMonth => '이번 달';
+
+  @override
+  String statsPreviousMonthCompare(int count) {
+    return '지난달 $count';
+  }
+
+  @override
+  String get statsCurrentStreak => '현재 연속 기록';
+
+  @override
+  String statsLongestStreak(int count) {
+    return '최고: $count일';
+  }
+
+  @override
+  String statsDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsActiveDays => '활동한 날 (30일)';
+
+  @override
+  String statsAveragePerDay(String value) {
+    return '활동일당 $value화';
+  }
+
+  @override
+  String get statsMonthlyTitle => '최근 12개월 활동';
+
+  @override
+  String get statsWeekdayTitle => '자주 읽는 요일';
+
+  @override
+  String get statsTopSeriesTitle => '가장 많이 읽은 작품';
+
+  @override
+  String get releaseCalendarTitle => '연재 캘린더';
+
+  @override
+  String get releaseCalendarEstimated => '예상';
+
+  @override
+  String get releaseCalendarConfidenceHigh => '신뢰도 높음';
+
+  @override
+  String get releaseCalendarConfidenceMedium => '신뢰도 보통';
+
+  @override
+  String get releaseCalendarConfidenceLow => '신뢰도 낮음';
+
+  @override
+  String releaseCalendarNextChapter(String chapter) {
+    return '$chapter화 예정';
+  }
+
+  @override
+  String releaseCalendarRhythmWeekday(String weekday) {
+    return '보통 $weekday';
+  }
+
+  @override
+  String releaseCalendarRhythmEvery(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days일마다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get releaseCalendarLate => '평소보다 늦어지고 있어요';
+
+  @override
+  String get releaseCalendarTomorrow => '내일';
+
+  @override
+  String get releaseCalendarEmptyTitle => '예상되는 연재가 없습니다';
+
+  @override
+  String get releaseCalendarEmptySubtitle =>
+      '라이브러리에 앞으로 며칠간 예측할 만큼 규칙적인 작품이 없습니다.';
+
+  @override
+  String get releaseCalendarDisclaimer =>
+      '지난 연재일을 바탕으로 예상한 날짜로, 휴재나 지연으로 달라질 수 있습니다.';
+
+  @override
+  String get releaseCalendarNotPredictedTitle => '예측 불가';
+
+  @override
+  String releaseCalendarBeyond(int count) {
+    return '그 이후: $count';
+  }
+
+  @override
+  String releaseCalendarIrregular(int count) {
+    return '불규칙: $count';
+  }
+
+  @override
+  String releaseCalendarHiatus(int count) {
+    return '휴재 중: $count';
+  }
+
+  @override
+  String releaseCalendarInsufficient(int count) {
+    return '연재 기록 부족: $count';
+  }
+
+  @override
+  String releaseCalendarCompleted(int count) {
+    return '완결: $count';
+  }
+
+  @override
+  String get releaseCalendarLoadError => '캘린더를 불러올 수 없습니다.';
 }

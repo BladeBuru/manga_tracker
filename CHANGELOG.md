@@ -5,6 +5,22 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) · Versioning 
 
 ---
 
+## [Unreleased] — historique complet, statistiques enrichies, calendrier des sorties
+
+### ✨ Nouveautés
+
+- **Vous pouvez maintenant parcourir tout votre historique de lecture**, jour par jour, depuis « Voir tout l'historique » dans vos statistiques — même hors connexion pour les lectures récentes.
+- **Calendrier des sorties** : depuis votre bibliothèque, voyez quand le prochain chapitre de vos séries devrait sortir, avec le degré de confiance de chaque estimation.
+
+### ⚡ Améliorations
+
+- **Vos statistiques en un coup d'œil** : chapitres des 7 derniers jours, ce mois-ci comparé au mois dernier, votre série de jours de lecture et votre record.
+- Nouveaux graphiques : votre activité sur 12 mois, vos jours de lecture préférés, vos séries les plus lues, et vos genres avec le nombre de titres.
+
+### Notes d'implémentation
+
+- Endpoints API requis : `GET /user/stats/history`, `GET /library/release-calendar`, champs ajoutés à `GET /user/stats`. Caches `cached_reading_history` (page 1) et `cached_release_calendar`.
+
 ## [Unreleased] — lecteur : chapitre suivi sur plus de sites, barre du haut progressive
 
 ### ✨ Nouveautés
