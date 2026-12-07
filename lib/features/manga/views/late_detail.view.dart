@@ -13,6 +13,7 @@ import '../dto/season_chapter.dto.dart';
 import '../helpers/chapter_section.helper.dart';
 import '../widgets/detail_chapter_section.dart';
 import '../widgets/detail_info_card.dart';
+import '../widgets/detail_reading_progress.dart';
 import '../widgets/report_chapters_dialog.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -581,6 +582,13 @@ class _LateDetailViewState extends State<LateDetailView> {
             SharedReadingSection(muId: int.tryParse(widget.muId) ?? 0),
             // « Recommandé par Léa : « message » » si un ami me l'a envoyé.
             ReceivedShareBanner(muId: int.tryParse(widget.muId) ?? 0),
+            // « Chap. 120 / 150 · Prochain : 121 » : où j'en suis, d'un coup
+            // d'œil (suit les taps sur les chapitres, affichage anticipé).
+            if (widget.inLibrary)
+              DetailReadingProgress(
+                readChapters: _currentReadCount?.toInt() ?? 0,
+                totalChapters: total,
+              ),
             // Informations principales V1 (chapitres · note · statut · année ·
             // auteur · artiste) regroupées dans une seule card hairline avec
             // rows label-uppercase / valeur. Remplace l'ancienne grille 6-cells

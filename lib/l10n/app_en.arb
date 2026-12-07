@@ -1648,5 +1648,8 @@
   "newVersionAvailable": "A new version of the app is available.",
   "reloadApp": "Reload",
   "carouselPrevious": "Previous titles",
-  "carouselNext": "Next titles"
+  "carouselNext": "Next titles",
+  "detailProgressCount": "Ch. {read} / {total}",
+  "detailProgressReadCount": "{count, plural, =0{No chapters read} =1{1 chapter read} other{{count} chapters read}}",
+  "detailProgressNext": "Next: {chapter}"
 }
