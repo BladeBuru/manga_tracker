@@ -1,8 +1,40 @@
 # Problèmes Connus — Manga Tracker Flutter
 
-**Dernière mise à jour :** Septembre 2026
+**Dernière mise à jour :** 2026-12-07
 
 ---
+
+## ✅ Corrigés le 2026-12-07 — démarrage hors ligne / connexion lente (`fix/hors-ligne-demarrage`, non fusionnée)
+
+Signalement : « hors connexion ou en très faible connexion, l'app ne veut même
+pas s'ouvrir, elle ne charge pas les données en cache ».
+
+| Symptôme | Cause racine | Correction |
+|---|---|---|
+| App bloquée sur « Chargement… » (connexion lente, wifi captif) | `StartupPage` attendait **en série** avant de naviguer : vérif de version `http.get(version.json)` **sans délai**, puis rafraîchissement de session (15 s), puis « Quoi de neuf ? » (même requête, **sans délai**, refaite après un échec) | `StartupSessionGate` (pur) : budget 1,5 s pour le refresh, puis accueil ; refus tardif → `clearSessionTokens()` (invitation, pas de redirection). Version + « Quoi de neuf ? » en arrière-plan, fenêtres sur le navigateur racine. `AppUpdateService` : délai 6 s, requête partagée, échec non mémorisé |
+| Écrans en chargement sans fin, cache jamais servi | `HttpService` : **aucun** délai sur les requêtes → ni `TimeoutException`, ni repli cache | Délai par défaut 10 s (`HttpService.defaultTimeout`), 5 s pour les appels non essentiels du démarrage (`startupTimeout`, consentement RGPD). `TimeoutException` → `FailureMode.network` (déjà classé) |
+| Fiche en cache invisible tant que le réseau ne répond pas | `DetailBloc` : l'affichage du cache attendait `_enrichWithLibraryInfo` → `GET /library/all` | Enrichissement **cache seul** pour l'affichage immédiat (`LibraryService.getCachedLibraryEntry`) |
+| Stats : spinner puis « aucune statistique en cache » après tirer-pour-rafraîchir hors ligne | Pas de cache affiché d'abord ; `invalidateCache()` **effaçait** les données avant l'appel | Cache affiché d'abord ; l'invalidation n'efface que l'horodatage |
+| Profil en chargement (cache > 7 j) ; infos utilisateur perdues hors ligne | Cache expiré → attente réseau ; `forceRefresh` effaçait le cache **avant** l'appel | Cache servi tout de suite + rafraîchi en arrière-plan ; `forceRefresh` n'efface plus rien avant succès |
+| Recommandations de l'accueil en squelette | Utilisateur puis recos chargés **en série**, cache recos servi seulement s'il a < 2 h | Cache recos affiché d'abord, chargements en parallèle |
+| Couvertures manquantes hors ligne | Cache image par défaut plafonné à **200 fichiers** | `CoverCacheManager` : 2000 fichiers, 60 jours (mobile) |
+| Consentement RGPD jamais revérifié après un échec | Contrôle fait une fois, `null` silencieux | Délai 5 s, retenté au retour au premier plan |
+
+### Résiduels connus, assumés
+- **Refresh token expiré localement + hors ligne** : le garde du routeur
+  (`AuthSession.restore` → `signedOut`) et `StartupPage` envoient toujours à
+  `/login`, même avec un cache. Servir le cache ici demande un nouvel état de
+  session (« jetons morts, cache présent ») : chantier à part.
+- Couvertures déjà en cache dans l'ancien cache par défaut : non reprises par
+  `CoverCacheManager` (re-téléchargées au premier affichage en ligne).
+- Le refresh de session garde 15 s (rotation du refresh token : couper plus
+  tôt une réponse que le serveur a déjà appliquée ferait perdre la session).
+- Le démarrage attend encore, avant `runApp`, l'initialisation des
+  notifications (dont la demande de permission Android 13+ au 1er lancement)
+  et de la tâche de fond : local, pas réseau, non modifié.
+- L'app s'ouvre sur l'accueil, pas sur la « dernière page » visitée.
+- `google_fonts` télécharge la police au premier lancement : non bloquant
+  (police de repli), non modifié.
 
 ## ✅ Corrigés le 2026-10-13 — lecteur (`feat/lecteur-detection-barre`, non fusionnée)
 

@@ -1,6 +1,6 @@
 # Progrès — Manga Tracker Flutter
 
-**Version actuelle** : `0.18.1+34` — **Dernière mise à jour** : 2026-10-13
+**Version actuelle** : `0.18.1+34` — **Dernière mise à jour** : 2026-12-07
 
 ---
 
@@ -22,6 +22,23 @@
 ---
 
 ## ✅ Complété
+
+### 📴 Démarrage hors ligne / connexion lente (2026-12-07)
+
+Branche `fix/hors-ligne-demarrage` (base `origin/master`, v0.19.0). **Non
+poussée, non fusionnée.**
+
+- L'app s'ouvre sur l'accueil en < 2 s quel que soit le réseau :
+  `StartupSessionGate` (budget 1,5 s), version / « Quoi de neuf ? » en
+  arrière-plan.
+- `HttpService` : délai 10 s par défaut, 5 s au démarrage (paramètre
+  `timeout` par appel), client injectable.
+- Cache d'abord : fiche (sans `/library/all`), stats, profil, recos.
+- `CoverCacheManager` (2000 couvertures), consentement RGPD retenté.
+- Tests : `http_service_timeout_test`, `startup_session_gate_test`,
+  `app_update_service_timeout_test`, `stats_bloc_offline_test`, cas ajouté
+  dans `detail_bloc_offline_test`. Détail : `known-issues.md`.
+- ⏳ À vérifier sur téléphone (mode avion, connexion bridée).
 
 ### 📖 Lecteur : chapitre lu dans la page + barre du haut progressive (2026-10-13)
 
