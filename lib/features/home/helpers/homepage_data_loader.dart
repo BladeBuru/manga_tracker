@@ -60,6 +60,11 @@ class HomePageDataLoader {
     }
   }
 
+  /// Recommandations deja en cache (aucun appel reseau) — affichage
+  /// immediat avant la reponse du serveur.
+  Future<List<MangaQuickViewDto>> loadCachedRecommendations() =>
+      _recommendationService.getCachedRecommendations();
+
   /// Charge les informations utilisateur depuis le service.
   ///
   /// Si le cache dit `emailVerified=false`, on refait un fetch réseau pour

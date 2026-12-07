@@ -66,6 +66,8 @@ void main() {
     // L'enrichissement bibliothèque n'est pas le sujet de ces tests.
     when(() => libraryService.getLibraryEntry(any()))
         .thenAnswer((_) async => null);
+    when(() => libraryService.getCachedLibraryEntry(any()))
+        .thenAnswer((_) async => null);
     when(() => cacheHelper.getOfflineQueue())
         .thenAnswer((_) async => <OfflineAction>[]);
 
@@ -122,6 +124,31 @@ void main() {
       expect(state.isOffline, isTrue,
           reason: 'le bandeau hors ligne doit être affiché');
       expect(state.isStale, isTrue);
+    });
+
+    test(
+        'réseau qui ne répond jamais → la fiche en cache est affichée sans '
+        'attendre ni le détail ni /library/all', () async {
+      final cached = detailFixture();
+      when(() => cacheHelper.getCachedMangaDetail(muId))
+          .thenAnswer((_) async => cached);
+      // Connexion très lente / wifi captif : aucune réponse.
+      when(() => connectivityService.isConnected).thenReturn(true);
+      when(() => mangaService.getMangaDetail(any()))
+          .thenAnswer((_) => Completer<MangaDetailDto>().future);
+      when(() => libraryService.getLibraryEntry(any()))
+          .thenAnswer((_) => Completer<Never>().future);
+
+      final bloc = DetailBloc();
+      addTearDown(bloc.close);
+      bloc.add(const LoadMangaDetail(muId));
+
+      final state = await settle(bloc);
+      expect(state, isA<DetailLoaded>());
+      expect((state as DetailLoaded).mangaDetail.title, cached.title);
+      expect(state.isStale, isTrue);
+      verify(() => libraryService.getCachedLibraryEntry(muId)).called(1);
+      verifyNever(() => libraryService.getLibraryEntry(any()));
     });
 
     test('SocketException → sert le détail en cache', () async {

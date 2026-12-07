@@ -125,7 +125,11 @@ class DetailBloc extends Bloc<DetailEvent, DetailState> {
     MangaDetailDto? enrichedCachedDetail;
 
     if (cachedDetail != null) {
-      enrichedCachedDetail = await _enrichWithLibraryInfo(event.muId, cachedDetail);
+      // Cache seul : l'affichage immédiat n'attend pas `/library/all` (sur
+      // une connexion lente, la fiche en cache restait invisible).
+      enrichedCachedDetail = await _enrichWithLibraryInfo(
+          event.muId, cachedDetail,
+          cacheOnly: true);
       final pendingCached = await _getPendingActionsCount();
       // Si l'appareil se sait déjà hors ligne, le bandeau doit apparaître
       // TOUT DE SUITE — pas seulement après l'échec de la requête. C'est ce
@@ -219,9 +223,12 @@ class DetailBloc extends Bloc<DetailEvent, DetailState> {
     }
   }
 
-  Future<MangaDetailDto> _enrichWithLibraryInfo(int muId, MangaDetailDto mangaDetail) async {
+  Future<MangaDetailDto> _enrichWithLibraryInfo(int muId, MangaDetailDto mangaDetail,
+      {bool cacheOnly = false}) async {
     try {
-      final entry = await _libraryService.getLibraryEntry(muId);
+      final entry = cacheOnly
+          ? await _libraryService.getCachedLibraryEntry(muId)
+          : await _libraryService.getLibraryEntry(muId);
 
       if (entry != null && entry.readingStatus != null) {
         final readChaptersCount = entry.readChapters ?? -1;

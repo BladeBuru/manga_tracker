@@ -1,8 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:mangatracker/core/services/cover_cache_manager.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:mangatracker/core/network/uri_builder.dart';
 import 'package:mangatracker/core/service_locator/service_locator.dart';
+import 'package:mangatracker/core/services/connectivity_service.dart';
 import 'package:mangatracker/features/manga/helpers/image.helper.dart';
 import 'package:mangatracker/features/manga/services/manga.service.dart';
 
@@ -98,6 +100,9 @@ class _RefreshableMangaImageState extends State<RefreshableMangaImage> {
 
   Future<void> _attemptRefresh() async {
     if (_refreshing) return;
+    // Hors ligne, l'image manquante n'est pas périmée : inutile d'occuper le
+    // réseau (ni de consommer le délai de 5 min) avec un rafraîchissement.
+    if (!_isConnected()) return;
     final muIdInt = int.tryParse(widget.muId);
     if (muIdInt == null || muIdInt <= 0) return;
 
@@ -132,6 +137,14 @@ class _RefreshableMangaImageState extends State<RefreshableMangaImage> {
     }
   }
 
+  static bool _isConnected() {
+    try {
+      return getIt<ConnectivityService>().isConnected;
+    } catch (_) {
+      return true;
+    }
+  }
+
   Widget _placeholder() => ImageHelper.loadMangaImage(
         null,
         width: widget.width,
@@ -157,6 +170,8 @@ class _RefreshableMangaImageState extends State<RefreshableMangaImage> {
       height: widget.height,
       fit: widget.fit,
       cacheKey: url,
+      // Cache disque dimensionné pour le hors ligne (cf. CoverCacheManager).
+      cacheManager: CoverCacheManager.forPlatform(),
       placeholder: (_, __) => _placeholder(),
       errorWidget: (_, __, ___) {
         // Trigger un refresh asynchrone (1× par 5min). On n'attend pas :

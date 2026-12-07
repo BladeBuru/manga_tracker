@@ -100,10 +100,30 @@ class HomePageBloc extends Bloc<HomePageEvent, HomePageState> {
   Future<void> _onLoadHomePage(
       LoadHomePage event, Emitter<HomePageState> emit) async {
     debugPrint('HomePageBloc: Chargement de la page d\'accueil...');
-    if (state is! HomePageLoaded) emit(const HomePageLoading());
+    if (state is! HomePageLoaded) {
+      // Cache d'abord : l'accueil ne reste pas en squelette tant que le
+      // reseau ne repond pas (connexion lente, wifi captif).
+      final cached = await _loader.loadCachedRecommendations();
+      if (cached.isNotEmpty) {
+        emit(HomePageLoaded(
+          popularMangas: const <MangaQuickViewDto>[],
+          newMangas: const <MangaQuickViewDto>[],
+          trendingMangas: const <MangaQuickViewDto>[],
+          recommendations: cached,
+          pendingActions: await _loader.getPendingActionsCount(),
+          isOffline: !_connectivityService.isConnected,
+          stale: true,
+        ));
+      } else {
+        emit(const HomePageLoading());
+      }
+    }
 
-    final user = await _loader.loadUserInfo();
+    // En parallèle : en série, une connexion lente additionnait les deux
+    // délais avant le moindre affichage (2026-12-07).
+    final userFuture = _loader.loadUserInfo();
     final recommendations = await _loader.loadRecommendations();
+    final user = await userFuture;
     emit(HomePageLoaded(
       popularMangas: const <MangaQuickViewDto>[],
       newMangas: const <MangaQuickViewDto>[],
