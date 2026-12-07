@@ -43,6 +43,31 @@ non fusionnée.**
   téléphone, revenir sur l'onglet de la fiche → valeur à jour sans F5.
 
 
+### 🧭 Retour arrière fiable + position conservée au retour (2026-12-07)
+
+Branche `fix/navigation-retour` (depuis `origin/master`, v0.19.0). **Non
+poussée, non fusionnée.**
+
+- **Flèche retour sur toutes les pages hors onglets** : `AppBackButton`
+  montre toujours une flèche ; ouverte par lien direct (rien à dépiler), elle
+  mène au parent logique (`fallback`) au lieu d'une maison méconnaissable.
+  Ajoutée là où elle manquait : `/notifications`, page « adresse inconnue »,
+  pages web de lecture (`/manga/:id/read`, `/read-offline` → fiche).
+- **Plus de connexion empilée** : `push('/login')` (notifications, lecture
+  partagée) ouvrait la connexion PAR-DESSUS l'app avec `PopScope(canPop:
+  false)` → retour bloqué. Remplacé par `goToLogin` / `goToLoginCallback`
+  (rappel différé d'un SnackBar). `/change-password` : retour par `popOrGo`
+  vers `/profile` ; groupes vides : `go('/home')` au lieu de `/` (démarrage).
+- **Position conservée** : `PageStorageKey` sur les listes principales
+  (accueil + carrousels, bibliothèque liste/grille, recherche — clé par
+  requête —, recommandations, « Tout voir », notifications, amis, groupes,
+  boîte de réception, stats, auteur). Bibliothèque : `Expanded` à clé stable
+  (un bandeau « action en cours » / hors ligne recréait la liste → retour en
+  haut après une action faite dans la fiche).
+- Tests : `test/core/router/navigation_back_test.dart` (routeur de test à
+  l'image de l'app : position, fiche → reco → reco, retour Android sur un
+  onglet, lien direct), `navigation_invariants_test.dart` (fils de détente).
+
 ### 📖 Lecteur : chapitre lu dans la page + barre du haut progressive (2026-10-13)
 
 Branche `feat/lecteur-detection-barre` (base `1946568`, v0.18.1). **Non poussée,

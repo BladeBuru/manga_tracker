@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
+import 'package:mangatracker/core/router/navigation_helpers.dart';
 import 'package:mangatracker/core/service_locator/service_locator.dart';
 import 'package:mangatracker/core/theme/app_colors.dart';
 import 'package:mangatracker/core/theme/app_spacing.dart';
@@ -66,13 +66,9 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     );
   }
 
-  void _goBack() {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go('/home');
-    }
-  }
+  /// Lien direct : rien à dépiler → le profil (parent logique), pas
+  /// l'accueil.
+  void _goBack() => popOrGo(context, fallback: '/profile');
 
   @override
   Widget build(BuildContext context) {

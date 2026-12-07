@@ -89,6 +89,7 @@ class _AuthorScaffold extends StatelessWidget {
                   onRefresh: () => context.read<AuthorCubit>().load(),
                   child: AppContentWidth(
                     child: CustomScrollView(
+                      key: const PageStorageKey<String>('author-page'),
                       slivers: _slivers(context, state, constraints.maxWidth),
                     ),
                   ),

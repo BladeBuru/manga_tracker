@@ -162,6 +162,7 @@ class _InboxPageState extends State<InboxPage> with ResponsiveLayoutMixin {
     return RefreshIndicator(
       onRefresh: _loadAndMarkSeen,
       child: ListView(
+        key: const PageStorageKey<String>('inbox'),
         physics: const AlwaysScrollableScrollPhysics(),
         padding:
             EdgeInsets.fromLTRB(hPad, AppSpacing.m, hPad, AppSpacing.l),

@@ -7,6 +7,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:mangatracker/core/components/app_back_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ReaderWebView extends StatelessWidget {
@@ -39,7 +40,11 @@ class ReaderWebView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(mangaTitle ?? 'Lecture')),
+      appBar: AppBar(
+        // F5 / lien direct : rien à dépiler → la fiche du manga.
+        leading: AppBackButton(fallback: '/manga/$muId'),
+        title: Text(mangaTitle ?? 'Lecture'),
+      ),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24.0),

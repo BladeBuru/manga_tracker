@@ -196,6 +196,7 @@ class _FriendsContentState extends State<_FriendsContent>
       onRefresh: () async => _bloc.add(const LoadFriends(forceRefresh: true)),
       child: AppContentWidth(
         child: ListView(
+          key: const PageStorageKey<String>('friends-list'),
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 24),
           children: [

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mangatracker/core/components/app_back_button.dart';
 import 'package:mangatracker/core/components/app_error_state.dart';
 import 'package:mangatracker/core/network/api_error_message.dart';
 import 'package:mangatracker/core/router/app_router.dart';
@@ -53,6 +54,8 @@ class _NotificationsScaffold extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         centerTitle: true,
+        // Lien direct (notification, F5) : rien à dépiler → accueil.
+        leading: const AppBackButton(),
         shape: Border(bottom: BorderSide(color: AppSurfaces.hairline(scheme))),
         title: Text(
           l10n.notifications,

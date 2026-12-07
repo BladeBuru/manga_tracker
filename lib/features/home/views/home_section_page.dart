@@ -115,6 +115,7 @@ class _HomeSectionPageState extends State<HomeSectionPage> {
                   onNotification: _onScroll,
                   child: AppContentWidth(
                     child: CustomScrollView(
+                      key: const PageStorageKey<String>('home-section-page'),
                       slivers: [
                         SliverPadding(
                           padding: EdgeInsets.fromLTRB(

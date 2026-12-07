@@ -18,6 +18,26 @@
   seule la relecture au retour sur l'onglet rattrape une lecture faite sur un
   autre appareil.
 
+## ✅ Corrigés le 2026-12-07 — navigation (`fix/navigation-retour`, non fusionnée)
+
+| Symptôme | Cause racine | Correction |
+|---|---|---|
+| « Je ne peux plus revenir en arrière » après « Se reconnecter » (notifications, lecture partagée) | `push('/login')` : la connexion empilée a `PopScope(canPop: false)` | `goToLogin` / `goToLoginCallback` ; fil de détente |
+| Pas de flèche retour sur `/notifications`, la page « adresse inconnue », les pages web de lecture | `AppBar` sans `leading` : rien en lien direct | `AppBackButton` (fallback logique) |
+| Lien direct : une maison au lieu d'une flèche | `AppBackButton` montrait `home_outlined` | Toujours une flèche ; `go(fallback)` |
+| Retour d'une fiche : la bibliothèque repart du haut | Bandeau inséré (action en cours, hors ligne) → `Expanded` décalé → liste recréée sans mémoire | `Expanded` à clé + `PageStorageKey` |
+| Liste rechargée (état « chargement ») pendant la fiche → retour en haut | Aucune `PageStorageKey` | `PageStorageKey` sur les listes principales |
+
+### Résiduels connus
+- Accueil : après « Modifier le profil », `LoadUserInfo` émet
+  `HomePageActionInProgress` (sans recommandations) : la rangée « Pour vous »
+  disparaît un instant. Sa position revient (clé), la hauteur de page saute.
+- Carrousel d'accueil sorti de l'écran : son bloc est recréé avec l'aperçu
+  seul ; la position est rétablie dans la limite de cet aperçu.
+- Lien direct sur une sous-page web (`/home/section/x` ouvert depuis
+  Recherche puis F5) : le retour mène à l'onglet du chemin (Accueil), pas à
+  l'onglet d'origine (inconnu après F5).
+
 ## ✅ Corrigés le 2026-10-13 — lecteur (`feat/lecteur-detection-barre`, non fusionnée)
 
 | Symptôme | Cause racine | Correction |

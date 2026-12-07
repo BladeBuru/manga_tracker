@@ -45,6 +45,8 @@ class LibraryGridView extends StatelessWidget {
         final bp = AppBreakpoints.of(constraints.maxWidth);
         final sections = grouped.entries.toList(growable: false);
         return ListView.builder(
+          // Position conservée si la grille est recréée (retour d'une fiche).
+          key: const PageStorageKey<String>('library-grid'),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.m,
             vertical: AppSpacing.s,
