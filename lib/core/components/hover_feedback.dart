@@ -140,3 +140,44 @@ class ClickableCursor extends StatelessWidget {
         child: child,
       );
 }
+
+/// Retour au doigt (refonte « aniverse », 2026-12) : la carte s'enfonce
+/// très légèrement tant qu'elle est pressée, puis revient. Ne capte aucun
+/// geste (un `Listener` ne gagne pas l'arène) : le `GestureDetector` de la
+/// carte garde l'appui et l'appui long. Coupé si le système demande moins
+/// d'animations.
+class PressScale extends StatefulWidget {
+  /// Échelle pendant l'appui.
+  static const double pressedScale = 0.97;
+
+  final Widget child;
+
+  const PressScale({super.key, required this.child});
+
+  @override
+  State<PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<PressScale> {
+  bool _pressed = false;
+
+  void _set(bool value) {
+    if (_pressed != value) setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final animate = !MediaQuery.disableAnimationsOf(context);
+    return Listener(
+      onPointerDown: (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedScale(
+        scale: _pressed && animate ? PressScale.pressedScale : 1,
+        duration: hoverDuration,
+        curve: Curves.easeOut,
+        child: widget.child,
+      ),
+    );
+  }
+}

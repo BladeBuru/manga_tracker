@@ -206,7 +206,6 @@ class _ProfileEditFieldState extends State<ProfileEditField> {
                     '$length / ${widget.maxLength}',
                     textAlign: TextAlign.right,
                     style: TextStyle(
-                      fontFamily: 'JetBrainsMono',
                       fontFeatures: const [FontFeature.tabularFigures()],
                       fontSize: 11,
                       color: AppColors.dsText3(brightness),

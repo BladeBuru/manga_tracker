@@ -60,7 +60,6 @@ class ReadingGroupProgressRow extends StatelessWidget {
                     ? 'ch. $readValue'
                     : l10n.readingGroupNotStarted,
                 style: TextStyle(
-                  fontFamily: 'JetBrainsMono',
                   fontFeatures: const [FontFeature.tabularFigures()],
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,

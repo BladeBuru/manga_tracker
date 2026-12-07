@@ -200,7 +200,7 @@ class _PaginatedRecommendationsViewState
 
   static const double _gridCrossSpacing = 10;
 
-  /// Cellule calee sur la carte : cover 3:4 derivee de la largeur de
+  /// Cellule calee sur la carte : cover 2:3 derivee de la largeur de
   /// colonne + bloc texte qui suit la taille de texte. L'ancien ratio fixe
   /// (0.62) donnait, sur un ecran de 320, une cellule plus courte que la
   /// cover de 160 : les titres debordaient sur la rangee suivante.

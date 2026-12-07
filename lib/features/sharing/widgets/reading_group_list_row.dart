@@ -75,7 +75,6 @@ class ReadingGroupListRow extends StatelessWidget {
                   Text(
                     _progressLine(context, me, other, l10n),
                     style: TextStyle(
-                      fontFamily: 'JetBrainsMono',
                       fontFeatures: const [FontFeature.tabularFigures()],
                       fontSize: 12.5,
                       color: AppColors.dsText3(brightness),

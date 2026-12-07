@@ -6,7 +6,6 @@ import 'package:mangatracker/core/router/app_modals.dart';
 import 'package:mangatracker/core/router/auth_navigation.dart';
 import 'package:mangatracker/core/service_locator/service_locator.dart';
 import 'package:mangatracker/core/services/notification_counts_service.dart';
-import 'package:mangatracker/core/theme/app_colors.dart';
 import 'package:mangatracker/features/home/bloc/home_sections_bloc.dart';
 import 'package:mangatracker/features/home/bloc/home_sections_event.dart';
 import 'package:mangatracker/features/home/bloc/homepage_bloc.dart';
@@ -14,6 +13,7 @@ import 'package:mangatracker/features/home/bloc/homepage_event.dart';
 import 'package:mangatracker/features/home/views/main_tab.dart';
 import 'package:mangatracker/features/home/views/main_tabs_pager.dart';
 import 'package:mangatracker/features/home/widgets/consent_refresh_dialog.dart';
+import 'package:mangatracker/features/home/widgets/main_navigation.dart';
 import 'package:mangatracker/features/library/bloc/library_bloc.dart';
 import 'package:mangatracker/features/library/bloc/library_event.dart';
 import 'package:mangatracker/features/manga/services/notification_service.dart';
@@ -151,8 +151,10 @@ class BottomNavbarState extends State<BottomNavbar> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final unselected = AppColors.dsText3(Theme.of(context).brightness);
+    final destinations = _destinations(context);
+    // Tablette paysage / web : rail latéral ; sinon barre du bas
+    // (refonte « aniverse », 2026-12 — styles dans le thème).
+    final rail = MainNavigation.useRail(MediaQuery.sizeOf(context).width);
     return BlocProvider<NotificationCountsCubit>.value(
       value: _counts,
       child: MainShellScope(
@@ -164,51 +166,55 @@ class BottomNavbarState extends State<BottomNavbar> {
             // Le contenu se redimensionne avec le clavier : la barre du bas
             // remonte au-dessus et la liste garde tout l'espace (2026-05-19).
             resizeToAvoidBottomInset: true,
-            body: widget.navigationShell,
-            bottomNavigationBar: BottomNavigationBar(
-              type: BottomNavigationBarType.fixed,
-              currentIndex: _currentIndex,
-              onTap: _goTab,
-              selectedFontSize: 13,
-              selectedIconTheme: IconThemeData(color: scheme.primary, size: 30),
-              selectedItemColor: scheme.primary,
-              unselectedIconTheme: IconThemeData(color: unselected),
-              unselectedItemColor: unselected,
-              items: _items(context, scheme.primary, unselected),
-            ),
+            body: rail
+                ? Row(
+                    children: [
+                      MainNavigationRail(
+                        destinations: destinations,
+                        selectedIndex: _currentIndex,
+                        onSelected: _goTab,
+                      ),
+                      const VerticalDivider(),
+                      Expanded(child: widget.navigationShell),
+                    ],
+                  )
+                : widget.navigationShell,
+            bottomNavigationBar: rail
+                ? null
+                : MainNavigationBar(
+                    destinations: destinations,
+                    selectedIndex: _currentIndex,
+                    onSelected: _goTab,
+                  ),
           ),
         ),
       ),
     );
   }
 
-  List<BottomNavigationBarItem> _items(
-    BuildContext context,
-    Color selected,
-    Color unselected,
-  ) {
+  List<MainDestination> _destinations(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    Color colorOf(MainTab tab) =>
-        _currentIndex == tab.index ? selected : unselected;
     return [
-      BottomNavigationBarItem(
-        icon: Icon(Icons.home, color: colorOf(MainTab.home)),
+      MainDestination(
+        icon: Icons.home_outlined,
+        selectedIcon: Icons.home_rounded,
         label: l10n?.home ?? 'Accueil',
       ),
-      BottomNavigationBarItem(
-        icon: Icon(Icons.book, color: colorOf(MainTab.library)),
+      MainDestination(
+        icon: Icons.menu_book_outlined,
+        selectedIcon: Icons.menu_book_rounded,
         label: l10n?.library ?? 'Bibliothèque',
       ),
-      BottomNavigationBarItem(
-        icon: Icon(Icons.search, color: colorOf(MainTab.search)),
+      MainDestination(
+        icon: Icons.search_outlined,
+        selectedIcon: Icons.search_rounded,
         label: l10n?.search ?? 'Recherche',
       ),
-      BottomNavigationBarItem(
-        icon: _NotifBadgedIcon(
-          icon: Icons.person,
-          color: colorOf(MainTab.profile),
-        ),
+      MainDestination(
+        icon: Icons.person_outline_rounded,
+        selectedIcon: Icons.person_rounded,
         label: l10n?.myAccount ?? 'Mon compte',
+        decorate: (icon) => _NotifBadgedIcon(child: icon),
       ),
     ];
   }
@@ -217,10 +223,9 @@ class BottomNavbarState extends State<BottomNavbar> {
 /// Icône de l'onglet « Mon compte » avec la pastille du total « à traiter »
 /// (Material 3 `Badge`), lue dans [NotificationCountsCubit].
 class _NotifBadgedIcon extends StatelessWidget {
-  final IconData icon;
-  final Color color;
+  final Widget child;
 
-  const _NotifBadgedIcon({required this.icon, required this.color});
+  const _NotifBadgedIcon({required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -228,11 +233,10 @@ class _NotifBadgedIcon extends StatelessWidget {
     return BlocSelector<NotificationCountsCubit, NotificationCounts, int>(
       selector: (counts) => counts.total,
       builder: (context, total) {
-        final iconWidget = Icon(icon, color: color);
-        if (total <= 0) return iconWidget;
+        if (total <= 0) return child;
         return Semantics(
           label: l10n?.accountTabPendingBadge(total),
-          child: Badge.count(count: total, child: iconWidget),
+          child: Badge.count(count: total, child: child),
         );
       },
     );

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:html/parser.dart';
 import 'package:mangatracker/features/manga/helpers/detail_hero_layout.dart';
 import 'package:mangatracker/core/components/refreshable_manga_image.dart';
@@ -491,11 +490,13 @@ class _DetailBlocViewContentState extends State<_DetailBlocViewContent> {
                           parse(manga.title).documentElement?.text ?? '',
                           textAlign: TextAlign.center,
                           maxLines: 2,
-                          style: GoogleFonts.poppins(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
+                          // Police d'affichage du thème (refonte 2026-12) :
+                          // Poppins était la seule police de l'écran hors
+                          // thème. Blanc conservé : posé sur la jaquette.
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineLarge
+                              ?.copyWith(color: AppColors.onCover),
                         ),
                       ),
                     ),

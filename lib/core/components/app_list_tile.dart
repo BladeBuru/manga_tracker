@@ -54,9 +54,12 @@ class AppListTile extends StatelessWidget {
 
     return Material(
       color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.circularMd),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.circularXl,
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
       child: InkWell(
-        borderRadius: AppRadius.circularMd,
+        borderRadius: AppRadius.circularXl,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
