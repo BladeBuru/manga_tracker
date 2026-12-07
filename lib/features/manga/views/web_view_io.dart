@@ -11,6 +11,7 @@ import 'package:mangatracker/core/service_locator/service_locator.dart';
 import 'package:mangatracker/core/notifier/notifier.dart';
 import 'package:mangatracker/features/library/services/chapter_log.service.dart';
 import 'package:mangatracker/features/library/services/library.service.dart';
+import 'package:mangatracker/features/library/services/chapter_progress.service.dart';
 import 'package:mangatracker/features/download/services/download_manager_service.dart';
 import 'package:mangatracker/features/download/services/chapter_download_service.dart';
 import 'package:mangatracker/features/download/services/chapter_image_source.dart';
@@ -1118,6 +1119,11 @@ class _ReaderWebViewState extends State<ReaderWebView>
     );
     if (ok) {
       _lastCommitted = chapter;
+      // La fiche ouverte dessous l'affiche tout de suite : sans cette
+      // annonce, elle ne l'apprenait qu'au rechargement lancé au retour, qui
+      // n'attend pas un enregistrement encore en vol — « Lire en ligne »
+      // rouvrait alors l'ancien chapitre.
+      ChapterProgressService.announceFromReader(widget.muId, chapter);
       // Le chapitre est TERMINÉ : plus rien à reprendre dedans. On efface la
       // position locale et on cesse de l'envoyer — c'est cette suppression,
       // et non un refus d'écriture, qui garantit qu'un chapitre validé ne se

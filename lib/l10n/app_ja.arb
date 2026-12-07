@@ -1642,5 +1642,8 @@
   "newVersionAvailable": "アプリの新しいバージョンがあります。",
   "reloadApp": "再読み込み",
   "carouselPrevious": "前のタイトル",
-  "carouselNext": "次のタイトル"
+  "carouselNext": "次のタイトル",
+  "detailProgressCount": "{read} / {total}話",
+  "detailProgressReadCount": "{count, plural, =0{まだ読んでいません} other{{count}話読了}}",
+  "detailProgressNext": "次：{chapter}話"
 }

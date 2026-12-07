@@ -2928,4 +2928,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get carouselNext => '次のタイトル';
+
+  @override
+  String detailProgressCount(int read, int total) {
+    return '$read / $total話';
+  }
+
+  @override
+  String detailProgressReadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count話読了',
+      zero: 'まだ読んでいません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detailProgressNext(int chapter) {
+    return '次：$chapter話';
+  }
 }

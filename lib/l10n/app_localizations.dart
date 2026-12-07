@@ -5259,6 +5259,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Titres suivants'**
   String get carouselNext;
+
+  /// Fiche d'un titre en bibliothèque : dernier chapitre terminé / total connu
+  ///
+  /// In fr, this message translates to:
+  /// **'Chap. {read} / {total}'**
+  String detailProgressCount(int read, int total);
+
+  /// Fiche d'un titre en bibliothèque quand le total de chapitres est inconnu (ou rien n'est lu)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun chapitre lu} =1{1 chapitre lu} other{{count} chapitres lus}}'**
+  String detailProgressReadCount(int count);
+
+  /// Fiche d'un titre en bibliothèque : chapitre que « Lire en ligne » ouvrira
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain : {chapter}'**
+  String detailProgressNext(int chapter);
 }
 
 class _AppLocalizationsDelegate

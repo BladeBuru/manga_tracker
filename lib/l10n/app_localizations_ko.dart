@@ -2931,4 +2931,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get carouselNext => '다음 작품';
+
+  @override
+  String detailProgressCount(int read, int total) {
+    return '$read / $total화';
+  }
+
+  @override
+  String detailProgressReadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count화 읽음',
+      zero: '아직 읽은 화가 없어요',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detailProgressNext(int chapter) {
+    return '다음: $chapter화';
+  }
 }

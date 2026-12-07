@@ -3037,4 +3037,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get carouselNext => 'Next titles';
+
+  @override
+  String detailProgressCount(int read, int total) {
+    return 'Ch. $read / $total';
+  }
+
+  @override
+  String detailProgressReadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chapters read',
+      one: '1 chapter read',
+      zero: 'No chapters read',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detailProgressNext(int chapter) {
+    return 'Next: $chapter';
+  }
 }

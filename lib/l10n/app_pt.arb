@@ -1642,5 +1642,8 @@
   "newVersionAvailable": "Uma nova versão do aplicativo está disponível.",
   "reloadApp": "Recarregar",
   "carouselPrevious": "Títulos anteriores",
-  "carouselNext": "Próximos títulos"
+  "carouselNext": "Próximos títulos",
+  "detailProgressCount": "Cap. {read} / {total}",
+  "detailProgressReadCount": "{count, plural, =0{Nenhum capítulo lido} =1{1 capítulo lido} other{{count} capítulos lidos}}",
+  "detailProgressNext": "Próximo: {chapter}"
 }

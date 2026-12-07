@@ -5,9 +5,12 @@ part of 'detail_bloc.dart';
 /// chargé et émet [DetailActionFailed] (raison typée) ; la vue affiche le
 /// message, annule son affichage anticipé et propose de réessayer.
 extension _DetailProgressHandlers on DetailBloc {
-  /// Abonnement aux progressions enregistrées AILLEURS (fenêtre « Ma
-  /// progression » d'une lecture partagée) : la fiche encore ouverte en
-  /// dessous se recharge au lieu d'afficher l'ancienne valeur au retour.
+  /// Abonnement aux progressions enregistrées AILLEURS :
+  /// - par le **lecteur** ouvert au-dessus de la fiche : la valeur est prise
+  ///   telle quelle, sans relire le serveur (cf. [_onReaderProgressReported]) ;
+  /// - par un autre écran (fenêtre « Ma progression » d'une lecture
+  ///   partagée) : la fiche se recharge au lieu d'afficher l'ancienne valeur
+  ///   au retour.
   void _listenToExternalProgress() {
     _progressSubscription = _progress.changes.listen((change) {
       if (isClosed ||
@@ -15,14 +18,58 @@ extension _DetailProgressHandlers on DetailBloc {
           change.muId != _currentMuId) {
         return;
       }
+      if (change.fromReader) {
+        add(ReaderProgressReported(change.readChapters));
+        return;
+      }
+      // Correction explicite ailleurs (peut faire reculer) : le serveur fait
+      // de nouveau foi.
+      _readerFloor = null;
       add(const RefreshMangaDetail());
     });
   }
 
+  /// Chapitre terminé dans le lecteur : la fiche l'affiche tout de suite et
+  /// le retient comme plancher. Sans ça, « Lire en ligne » au retour rouvrait
+  /// l'ancien chapitre : le rechargement lancé au retour n'attend pas les
+  /// enregistrements encore en vol du lecteur (ni la file hors ligne) et
+  /// relisait la valeur d'avant la lecture.
+  void _onReaderProgressReported(
+    ReaderProgressReported event,
+    Emitter<DetailState> emit,
+  ) {
+    final floor = _readerFloor;
+    if (floor == null || event.readChapters > floor) {
+      _readerFloor = event.readChapters;
+    }
+    final latest = state;
+    if (latest is! DetailLoaded) return;
+    final patched = _withReaderFloor(latest.mangaDetail);
+    if (identical(patched, latest.mangaDetail)) return;
+    emit(latest.copyWith(mangaDetail: patched));
+  }
+
+  /// [detail] avec au moins le dernier chapitre terminé annoncé par le
+  /// lecteur (le lecteur n'enregistre qu'en avançant). Une valeur chargée
+  /// plus avancée (lue sur un autre appareil) l'emporte.
+  MangaDetailDto _withReaderFloor(MangaDetailDto detail) {
+    final floor = _readerFloor;
+    if (floor == null ||
+        !detail.inLibrary ||
+        (detail.readChaptersCount ?? -1) >= floor) {
+      return detail;
+    }
+    return _copyMangaDetail(detail, readChaptersCount: floor);
+  }
+
   /// [loaded] tel quel, sauf si une écriture de progression a eu lieu depuis
   /// le début du chargement : on garde alors la progression affichée (plus
-  /// récente que la réponse du chargement).
-  MangaDetailDto _keepNewerProgress(MangaDetailDto loaded, int writesAtStart) {
+  /// récente que la réponse du chargement). Plancher du lecteur appliqué dans
+  /// tous les cas.
+  MangaDetailDto _keepNewerProgress(MangaDetailDto loaded, int writesAtStart) =>
+      _withReaderFloor(_keepOwnProgress(loaded, writesAtStart));
+
+  MangaDetailDto _keepOwnProgress(MangaDetailDto loaded, int writesAtStart) {
     final latest = state;
     if (writesAtStart == _progressWrites || latest is! DetailLoaded) {
       return loaded;
@@ -51,6 +98,8 @@ extension _DetailProgressHandlers on DetailBloc {
   ) async {
     final start = state;
     if (start is! DetailLoaded) return;
+    // Tap explicite : il fait foi, même en dessous de ce qu'a lu le lecteur.
+    _readerFloor = null;
     _progressWrites++;
     try {
       await _saveProgress(event, start, emit);

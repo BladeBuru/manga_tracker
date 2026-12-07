@@ -126,12 +126,19 @@ class ChapterProgressChange extends Equatable {
   /// modifications (il les a déjà affichées).
   final Object? origin;
 
+  /// Chapitre TERMINÉ enregistré par un lecteur (en ligne ou hors ligne) :
+  /// la valeur ne fait qu'avancer, et elle peut être en file d'attente hors
+  /// ligne — un écran ne doit donc pas la remplacer par une relecture du
+  /// serveur ou du cache encore en retard.
+  final bool fromReader;
+
   const ChapterProgressChange({
     required this.muId,
     required this.readChapters,
     this.origin,
+    this.fromReader = false,
   });
 
   @override
-  List<Object?> get props => [muId, readChapters, origin];
+  List<Object?> get props => [muId, readChapters, origin, fromReader];
 }

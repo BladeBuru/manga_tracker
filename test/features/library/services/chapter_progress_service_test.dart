@@ -306,4 +306,28 @@ void main() {
       );
     });
   });
+  group('annonce du lecteur', () {
+    test('diffusée marquée « lecteur », sans aucune requête', () async {
+      final next = service.changes.first;
+      service.announceReaderCommit(151, 124);
+      expect(
+        await next,
+        const ChapterProgressChange(
+            muId: 151, readChapters: 124, fromReader: true),
+      );
+      verifyNever(() => httpService.putWithAuthTokens(any(),
+          headers: any(named: 'headers'), body: any(named: 'body')));
+    });
+
+    test('valeur négative ignorée, service fermé sans erreur', () async {
+      final received = <ChapterProgressChange>[];
+      final sub = service.changes.listen(received.add);
+      service.announceReaderCommit(151, -1);
+      await Future<void>.delayed(Duration.zero);
+      expect(received, isEmpty);
+      await sub.cancel();
+      service.dispose();
+      service.announceReaderCommit(151, 3);
+    });
+  });
 }

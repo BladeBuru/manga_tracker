@@ -131,6 +131,32 @@ class _DetailBlocViewContentState extends State<_DetailBlocViewContent> {
   String? customLink;
   int lastReadChapters = -1;
 
+  /// Retour au premier plan (application, ou onglet du navigateur sur le
+  /// web) : la progression a pu avancer ailleurs — lecture sur un autre
+  /// appareil, ou dans l'onglet ouvert par « Lire en ligne » sur le web, où
+  /// le lecteur intégré n'existe pas. Sans ça, il fallait F5 ou tirer pour
+  /// rafraîchir avant que « Lire en ligne » ouvre le bon chapitre.
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refreshOnResume);
+  }
+
+  void _refreshOnResume() {
+    if (!mounted) return;
+    if (context.read<DetailBloc>().state is DetailLoaded) {
+      widget.onRefreshLibraryState(context);
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
