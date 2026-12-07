@@ -1,6 +1,6 @@
 # Progrès — Manga Tracker Flutter
 
-**Version actuelle** : `0.18.1+34` — **Dernière mise à jour** : 2026-10-13
+**Version actuelle** : `0.19.0+35` — **Dernière mise à jour** : 2026-12-07
 
 ---
 
@@ -22,6 +22,26 @@
 ---
 
 ## ✅ Complété
+
+### 📖 Reprise au bon chapitre + progression visible sur la fiche (2026-12-07)
+
+Branche `fix/reprise-progression` (base `d0d37e1`, v0.19.0). **Non poussée,
+non fusionnée.**
+
+- **Reprise** : « Lire en ligne » ne rouvre plus l'ancien chapitre au retour
+  du lecteur (cause et correction : `known-issues.md`, 2026-12-07). Annonce
+  du lecteur → plancher dans `DetailBloc`, relecture au retour au premier plan.
+- **Progression visible** : `DetailReadingProgress` en tête de la fiche d'un
+  titre en bibliothèque — « Chap. 120 / 150 », barre, « Prochain : 121 » ;
+  total inconnu → « 120 chapitres lus » ; tout lu → « À jour ». Clés
+  `detailProgressCount`, `detailProgressReadCount`, `detailProgressNext`
+  (7 langues).
+- **À valider sur appareil** : lire 120 → 125 sur Android, revenir, vérifier
+  que la fiche affiche « Chap. 124 / … · Prochain : 125 » avant tout
+  rafraîchissement et que « Lire en ligne » ouvre le 125 (126 si « Oui » à
+  la question de fin de chapitre) ; web : progression avancée sur le
+  téléphone, revenir sur l'onglet de la fiche → valeur à jour sans F5.
+
 
 ### 📖 Lecteur : chapitre lu dans la page + barre du haut progressive (2026-10-13)
 

@@ -4,6 +4,20 @@
 
 ---
 
+## ✅ Corrigé le 2026-12-07 — « Lire en ligne » rouvrait l'ancien chapitre (`fix/reprise-progression`)
+
+| Symptôme | Cause racine | Correction |
+|---|---|---|
+| Fiche → « Lire en ligne » ouvre le 120, lecture jusqu'au 125, retour → « Lire en ligne » rouvre le **120** ; il fallait tirer pour rafraîchir (ou F5) | Les lecteurs enregistrent par `LibraryService.saveChapterProgress` (`web_view_io.dart` `_commitIfNeeded`, `offline_reader_view_io.dart` `_commitChapter`), qui ne prévient **personne**. La fiche (`lastReadChapters`, lu dans l'état du bloc) ne l'apprenait que par le `RefreshMangaDetail` lancé au retour (`detail_bloc_view.dart` `_handleReadOnline`), qui part sans attendre les écritures encore en vol (la file `ChapterDetectionQueue` n'est pas vidée à la sortie, et `_applyChapterChange` mesure la page par `evaluateJavascript` sans délai max avant d'enregistrer) ni la file hors ligne / le cache de bibliothèque : il relisait la valeur d'avant la lecture | Le lecteur **annonce** chaque chapitre terminé accepté (`ChapterProgressService.announceFromReader`, `fromReader: true`, aucune écriture). `DetailBloc` l'affiche aussitôt et le garde comme **plancher** des chargements suivants (`_readerFloor`, `_withReaderFloor`) ; une valeur chargée plus avancée l'emporte ; un tap, un retrait ou une correction ailleurs l'effacent. Fiche relue au retour au premier plan (onglet web compris). Tests : `detail_bloc_reader_return_test.dart`, `reader_progress_announce_test.dart` |
+
+### Résiduels connus
+- Hors ligne, une fiche **rouverte** après la lecture (nouveau `DetailBloc`)
+  relit le cache de bibliothèque, que la file hors ligne ne met pas à jour :
+  elle montre la valeur d'avant jusqu'au rejeu. Non traité ici.
+- Web : pas de lecteur intégré (onglet externe), donc aucun suivi automatique ;
+  seule la relecture au retour sur l'onglet rattrape une lecture faite sur un
+  autre appareil.
+
 ## ✅ Corrigés le 2026-10-13 — lecteur (`feat/lecteur-detection-barre`, non fusionnée)
 
 | Symptôme | Cause racine | Correction |
