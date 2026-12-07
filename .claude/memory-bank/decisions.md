@@ -6,6 +6,18 @@
 
 ## Décisions Prises
 
+### Délais réseau et démarrage non bloquant (2026-12-07)
+
+- `HttpService` borne chaque requête (10 s, 5 s pour les appels non
+  essentiels du démarrage) ; un délai dépassé est une panne **réseau**, jamais
+  un refus de session. Le démarrage n'attend pas le réseau plus de 1,5 s
+  (`StartupSessionGate`). Détail : `.claude/docs/offline-architecture.md`.
+- Dépendances déclarées en direct (déjà présentes en transitif, mêmes
+  versions, Android/iOS/web) : `flutter_cache_manager` (cache des couvertures
+  `CoverCacheManager`, le plafond par défaut de 200 fichiers évinçait les
+  couvertures hors ligne) et `fake_async` (dev : délais de 30 s testés en
+  temps simulé).
+
 ### State management : BLoC (flutter_bloc)
 **Décision** : BLoC pattern avec `flutter_bloc` et `Equatable`.
 **Raison** : Architecture réactive et testable, séparation claire UI/logique métier, flux unidirectionnel prévisible (Event → BLoC → State).

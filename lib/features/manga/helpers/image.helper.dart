@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:mangatracker/core/services/cover_cache_manager.dart';
 import 'package:mangatracker/core/theme/app_colors.dart';
 
 class ImageHelper {
@@ -24,6 +25,8 @@ class ImageHelper {
       placeholder: (context, url) => _skeleton(width, height),
       errorWidget: (context, url, error) => _skeleton(width, height),
       cacheKey: imagePath, // Utiliser l'URL comme clé de cache
+      // Cache disque dimensionné pour le hors ligne (cf. CoverCacheManager).
+      cacheManager: CoverCacheManager.forPlatform(),
     );
   }
 

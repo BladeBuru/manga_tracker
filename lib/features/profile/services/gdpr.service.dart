@@ -61,7 +61,12 @@ class GdprService {
   Future<ConsentStatus?> getConsentStatus() async {
     try {
       final url = buildApiUri('/user/gdpr/consent-status');
-      final response = await _httpService.getWithAuthTokens(url);
+      // Appelé à l'ouverture de l'app : délai court, l'appelant retente
+      // plus tard (retour au premier plan) si la réponse n'est pas venue.
+      final response = await _httpService.getWithAuthTokens(
+        url,
+        timeout: HttpService.startupTimeout,
+      );
       if (response.statusCode != _httpOk) return null;
       final json = jsonDecode(response.body) as Map<String, dynamic>;
       return ConsentStatus.fromJson(json);

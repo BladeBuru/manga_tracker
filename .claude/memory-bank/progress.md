@@ -124,6 +124,23 @@ endpoint existant modifié, champs de `/user/stats` seulement ajoutés).
   et du calendrier ; calendrier réel une fois l'API déployée et le
   remplissage nocturne passé (vide avant).
 
+### 📴 Démarrage hors ligne / connexion lente (2026-12-07)
+
+Branche `fix/hors-ligne-demarrage` (base `origin/master`, v0.19.0). **Non
+poussée, non fusionnée.**
+
+- L'app s'ouvre sur l'accueil en < 2 s quel que soit le réseau :
+  `StartupSessionGate` (budget 1,5 s), version / « Quoi de neuf ? » en
+  arrière-plan.
+- `HttpService` : délai 10 s par défaut, 5 s au démarrage (paramètre
+  `timeout` par appel), client injectable.
+- Cache d'abord : fiche (sans `/library/all`), stats, profil, recos.
+- `CoverCacheManager` (2000 couvertures), consentement RGPD retenté.
+- Tests : `http_service_timeout_test`, `startup_session_gate_test`,
+  `app_update_service_timeout_test`, `stats_bloc_offline_test`, cas ajouté
+  dans `detail_bloc_offline_test`. Détail : `known-issues.md`.
+- ⏳ À vérifier sur téléphone (mode avion, connexion bridée).
+
 ### 📖 Lecteur : chapitre lu dans la page + barre du haut progressive (2026-10-13)
 
 Branche `feat/lecteur-detection-barre` (base `1946568`, v0.18.1). **Non poussée,

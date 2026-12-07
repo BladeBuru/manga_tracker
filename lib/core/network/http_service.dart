@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/http.dart';
@@ -11,27 +13,76 @@ import '../storage/services/storage.service.dart';
 import '../services/connectivity_service.dart';
 import '../services/language_service.dart';
 
+/// Client HTTP authentifié de l'API.
+///
+/// **Délai maximum sur chaque requête** (2026-12-07). Sans lui, une
+/// connexion très lente, un wifi captif ou un réseau qui « existe » sans
+/// internet laissaient une requête pendante sans fin : le BLoC restait sur
+/// son état de chargement et ne se repliait jamais sur le cache. Un délai
+/// dépassé lève `TimeoutException`, que `classifyFailure` classe en
+/// `FailureMode.network` : cache servi + bandeau hors ligne, **jamais** un
+/// refus de session (aucune déconnexion).
 class HttpService {
-  final StorageService _storage = getIt<StorageService>();
-  final AuthService _auth = getIt<AuthService>();
+  /// Délai par défaut d'une requête de l'API.
+  static const Duration defaultTimeout = Duration(seconds: 10);
+
+  /// Délai des appels non essentiels lancés au démarrage (consentement,
+  /// version…) : ils ne doivent jamais occuper le réseau longtemps, ils
+  /// seront retentés plus tard.
+  static const Duration startupTimeout = Duration(seconds: 5);
+
+  HttpService({
+    http.Client? client,
+    StorageService? storage,
+    AuthService? auth,
+    this.timeout = defaultTimeout,
+  })  : _client = client,
+        _storage = storage ?? getIt<StorageService>(),
+        _auth = auth ?? getIt<AuthService>();
+
+  /// `null` en production : fonctions de haut niveau de `package:http`.
+  /// Injecté par les tests (client qui ne répond jamais, mode avion…).
+  final http.Client? _client;
+  final StorageService _storage;
+  final AuthService _auth;
+
+  /// Délai appliqué à chaque requête, sauf délai explicite à l'appel.
+  final Duration timeout;
 
   Future<Response> _performRequest(
       String method,
       Uri url, {
         required Map<String, String> headers,
         Object? body,
+        Duration? timeout,
       }) {
+    return _send(method, url, headers: headers, body: body)
+        .timeout(timeout ?? this.timeout);
+  }
+
+  Future<Response> _send(
+      String method,
+      Uri url, {
+        required Map<String, String> headers,
+        Object? body,
+      }) {
+    final client = _client;
     switch (method) {
       case 'GET':
-        return http.get(url, headers: headers);
+        return client?.get(url, headers: headers) ??
+            http.get(url, headers: headers);
       case 'POST':
-        return http.post(url, headers: headers, body: body);
+        return client?.post(url, headers: headers, body: body) ??
+            http.post(url, headers: headers, body: body);
       case 'PUT':
-        return http.put(url, headers: headers, body: body);
+        return client?.put(url, headers: headers, body: body) ??
+            http.put(url, headers: headers, body: body);
       case 'DELETE':
-        return http.delete(url, headers: headers, body: body);
+        return client?.delete(url, headers: headers, body: body) ??
+            http.delete(url, headers: headers, body: body);
       case 'PATCH':
-        return http.patch(url, headers: headers, body: body);
+        return client?.patch(url, headers: headers, body: body) ??
+            http.patch(url, headers: headers, body: body);
       default:
         throw UnsupportedError('Method $method is not supported');
     }
@@ -42,6 +93,7 @@ class HttpService {
       Uri url, {
         Map<String, String>? headers,
         Object? body,
+        Duration? timeout,
       }) async {
     // Conservés pour le retry post-refresh : reconstruire depuis null
     // perdrait les headers de l'appelant (ex. Content-Type: application/json).
@@ -54,6 +106,7 @@ class HttpService {
       url,
       headers: headers,
       body: body,
+      timeout: timeout,
     );
 
 
@@ -75,7 +128,8 @@ class HttpService {
         case RefreshResult.success:
           debugPrint('🔄 HttpService: Réessai de la requête avec le nouveau token...');
           headers = await _addAuthHeaders(originalHeaders);
-          res = await _performRequest(method, url, headers: headers, body: body);
+          res = await _performRequest(method, url,
+              headers: headers, body: body, timeout: timeout);
           if (res.statusCode == HttpStatus.unauthorized) {
             // Jeton tout neuf refusé : anomalie serveur passagère plutôt que
             // session morte (l'échange vient de réussir). On invite à se
@@ -202,24 +256,29 @@ class HttpService {
     return headers;
   }
 
-  // Méthodes publiques
+  // Méthodes publiques — [timeout] remplace le délai par défaut pour cet
+  // appel (ex. [startupTimeout] pour un appel non essentiel au démarrage).
   Future<Response> getWithAuthTokens(Uri url,
-      {Map<String, String>? headers}) =>
-      _requestWithAuthTokens('GET', url, headers: headers);
+      {Map<String, String>? headers, Duration? timeout}) =>
+      _requestWithAuthTokens('GET', url, headers: headers, timeout: timeout);
 
   Future<Response> postWithAuthTokens(Uri url,
-      {Map<String, String>? headers, Object? body}) =>
-      _requestWithAuthTokens('POST', url, headers: headers, body: body);
+      {Map<String, String>? headers, Object? body, Duration? timeout}) =>
+      _requestWithAuthTokens('POST', url,
+          headers: headers, body: body, timeout: timeout);
 
   Future<Response> putWithAuthTokens(Uri url,
-      {Map<String, String>? headers, Object? body}) =>
-      _requestWithAuthTokens('PUT', url, headers: headers, body: body);
+      {Map<String, String>? headers, Object? body, Duration? timeout}) =>
+      _requestWithAuthTokens('PUT', url,
+          headers: headers, body: body, timeout: timeout);
 
   Future<Response> deleteWithAuthTokens(Uri url,
-      {Map<String, String>? headers, Object? body}) =>
-      _requestWithAuthTokens('DELETE', url, headers: headers, body: body);
+      {Map<String, String>? headers, Object? body, Duration? timeout}) =>
+      _requestWithAuthTokens('DELETE', url,
+          headers: headers, body: body, timeout: timeout);
 
   Future<Response> patchWithAuthTokens(Uri url,
-      {Map<String, String>? headers, Object? body}) =>
-      _requestWithAuthTokens('PATCH', url, headers: headers, body: body);
+      {Map<String, String>? headers, Object? body, Duration? timeout}) =>
+      _requestWithAuthTokens('PATCH', url,
+          headers: headers, body: body, timeout: timeout);
 }

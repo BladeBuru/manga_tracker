@@ -47,6 +47,10 @@ class BottomNavbarState extends State<BottomNavbar> {
 
   late final AppLifecycleListener _lifecycle;
 
+  /// Le serveur a répondu au contrôle de re-consentement (dans un sens ou
+  /// dans l'autre). Tant que non, il est retenté au retour au premier plan.
+  bool _consentChecked = false;
+
   int get _currentIndex => widget.navigationShell.currentIndex;
 
   @override
@@ -55,7 +59,12 @@ class BottomNavbarState extends State<BottomNavbar> {
     // Retour au premier plan : les pastilles reflètent ce qui est arrivé
     // pendant l'absence, sans attendre la prochaine interrogation.
     _lifecycle = AppLifecycleListener(
-      onResume: _counts.resume,
+      onResume: () {
+        _counts.resume();
+        // Contrôle de consentement resté sans réponse (hors ligne, réseau
+        // trop lent) : on retente au retour au premier plan.
+        if (!_consentChecked) _checkConsentRefresh();
+      },
       onPause: _counts.pause,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -113,7 +122,10 @@ class BottomNavbarState extends State<BottomNavbar> {
   Future<void> _checkConsentRefresh() async {
     final gdpr = getIt<GdprService>();
     final status = await gdpr.getConsentStatus();
+    // `null` : pas de réponse exploitable (délai court, hors ligne…) — ne
+    // bloque rien, retenté plus tard.
     if (!mounted || status == null) return;
+    _consentChecked = true;
     if (!status.needsAnyAcceptance) return;
 
     // Modal blocking — l'utilisateur ne peut pas fermer sans accepter ou

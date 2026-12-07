@@ -82,6 +82,17 @@ class RecommendationService {
     }
   }
 
+  /// Recommandations en cache, **sans réseau** et quel que soit leur âge :
+  /// affichées tout de suite à l'ouverture de l'accueil, avant que le réseau
+  /// ne réponde (ou faute de réponse). Liste vide si rien en cache.
+  Future<List<MangaQuickViewDto>> getCachedRecommendations() async {
+    try {
+      return await _cacheService.getCachedRecommendations() ?? const [];
+    } catch (_) {
+      return const [];
+    }
+  }
+
   /// Retourne la liste personnalisée de mangas recommandés pour l'utilisateur
   /// connecté.
   /// Appelle `GET /recommendations?limit=<limit>&offset=<offset>`.

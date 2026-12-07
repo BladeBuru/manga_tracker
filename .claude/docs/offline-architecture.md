@@ -51,6 +51,41 @@ l'appareil EST joignable, afficher « hors ligne » serait un mensonge.
 
 ---
 
+## ⏱️ Délais réseau et démarrage (2026-12-07)
+
+**Règle : l'app s'ouvre en moins de ~2 s sur l'accueil, données en cache,
+quel que soit le réseau** (mode avion, connexion très lente, wifi captif). Le
+réseau rafraîchit ensuite en arrière-plan.
+
+| Où | Délai | Sur dépassement |
+|----|-------|-----------------|
+| `HttpService` (toute requête API) | `defaultTimeout` = 10 s | `TimeoutException` → `FailureMode.network` : cache + bandeau, **jamais** de déconnexion |
+| Appels non essentiels au démarrage (consentement RGPD) | `HttpService.startupTimeout` = 5 s (`timeout:` à l'appel) | `null`, retenté au retour au premier plan |
+| `AppUpdateService` (`version.json`) | 6 s, requête partagée, échec non mémorisé | rien ; retenté au prochain démarrage |
+| `SessionRefresher` | 15 s (inchangé : rotation du refresh token) | `networkError` |
+| `StartupSessionGate` | budget 1,5 s pour le refresh | accueil ; refus tardif → `clearSessionTokens()` (invitation, pas de redirection) |
+| Connexion mot de passe (biométrie au démarrage) | 15 s | erreur de connexion |
+
+Démarrage (`StartupPage`) : rien de réseau n'est attendu avant la navigation
+au-delà du budget. La vérification de version et le « Quoi de neuf ? »
+tournent en arrière-plan et ouvrent leur fenêtre sur `rootNavigatorKey`.
+Seul un refus **explicite** (401/403 JSON) reçu **dans** le budget renvoie
+vers la connexion, comme avant.
+
+**Cache d'abord, partout** : accueil (sections + recos), bibliothèque, fiche
+(enrichie par `LibraryService.getCachedLibraryEntry`, jamais par
+`/library/all` avant l'affichage), profil (`UserService` sert le cache même
+expiré + rafraîchit en arrière-plan), stats (`StatsService.readCachedStats`).
+❌ Ne jamais **effacer** un cache avant l'appel réseau qui doit le remplacer
+(`forceRefresh`, `invalidateCache`) : hors ligne, l'appel échoue et il ne
+reste rien. Invalider = effacer l'horodatage, pas la donnée.
+
+**Couvertures** : `CoverCacheManager` (2000 fichiers, 60 j) sur mobile ; le
+cache par défaut (200 fichiers) évinçait les couvertures de la bibliothèque.
+`RefreshableMangaImage` ne tente plus de rafraîchir une couverture hors ligne.
+
+---
+
 ## 🔒 Frontière de sécurité
 
 > **Décision produit du 2026-08-31.** Mots du propriétaire :
