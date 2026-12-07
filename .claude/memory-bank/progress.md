@@ -1,6 +1,6 @@
 # Progrès — Manga Tracker Flutter
 
-**Version actuelle** : `0.18.1+34` — **Dernière mise à jour** : 2026-10-13
+**Version actuelle** : `0.18.1+34` — **Dernière mise à jour** : 2026-12-07
 
 ---
 
@@ -22,6 +22,34 @@
 ---
 
 ## ✅ Complété
+
+### 📊 Historique complet, chiffres clés, calendrier des sorties (2026-12-07)
+
+Branche `feat/historique-calendrier` (app + API, mêmes noms). **Non poussée,
+non fusionnée. Déployer l'API AVANT l'app** (endpoints nouveaux ; aucun
+endpoint existant modifié, champs de `/user/stats` seulement ajoutés).
+
+- **Historique complet** : `ReadingHistoryService` (`/user/stats/history`,
+  curseur), `ReadingHistoryBloc` (cache page 1 `cached_reading_history`,
+  défilement infini, doublons écartés), `ReadingHistoryGrouping` (pur, par
+  jour local), page `/stats/history` (se reconstruit depuis l'URL), bouton
+  « Voir tout l'historique » dans `StatsHistorySection`.
+- **Stats** : `StatsKeyFiguresSection` (7 j, mois vs mois précédent, série en
+  cours + record, jours actifs + moyenne), `StatsBarChartSection` (12 mois,
+  jours de la semaine ; données préparées par `StatsChartData`, pur),
+  `StatsTopSeriesSection`, genres en barres avec décomptes (`genreCounts`,
+  repli sur les chips si absents).
+- **Calendrier** : feature `release_calendar/` (DTO, service + cache
+  `cached_release_calendar`, bloc, `ReleaseCalendarGrouping` pur, page
+  `/release-calendar`), bouton calendrier dans `LibraryTopBar` (optionnel).
+  Chaque sortie porte « Estimé », la confiance, le rythme et un éventuel
+  retard ; avertissement en tête ; séries sans estimation résumées en bas.
+- **i18n** : 38 clés × 7 langues.
+- **Tests** : `test/features/stats/` (bloc, helpers, DTO, page, chiffres
+  clés), `test/features/release_calendar/` (DTO, tri, bloc, page).
+- **À vérifier sur appareil** : rendu 320 dp / texte ×1,3 des chiffres clés
+  et du calendrier ; calendrier réel une fois l'API déployée et le
+  remplissage nocturne passé (vide avant).
 
 ### 📖 Lecteur : chapitre lu dans la page + barre du haut progressive (2026-10-13)
 
