@@ -39,7 +39,10 @@
 
     window.addEventListener('message', function(event) {
       if (event.data && event.data.type === 'GOOGLE_AUTH_SUCCESS') {
+        // L'origine de l'expéditeur est conservée : l'application n'accepte
+        // les jetons que s'ils viennent de son API (google_auth_origin.dart).
         window.__googleAuthResult = {
+          origin: event.origin,
           accessToken: event.data.accessToken,
           refreshToken: event.data.refreshToken
         };

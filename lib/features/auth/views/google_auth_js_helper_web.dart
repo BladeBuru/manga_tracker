@@ -1,5 +1,7 @@
 import 'dart:js_interop';
 
+import 'package:mangatracker/features/auth/views/google_auth_origin.dart';
+
 /// Interop `dart:js_interop` (remplace `dart:js` déprécié) avec les
 /// fonctions définies dans `web/index.html`.
 @JS('openGoogleOAuthPopup')
@@ -20,11 +22,18 @@ bool openGoogleOAuthPopup(String url) {
 }
 
 /// Lit le résultat Google OAuth stocké dans window.__googleAuthResult
-/// (rempli par le postMessage reçu depuis la popup de callback)
-Map<String, String>? readGoogleAuthResult() {
+/// (rempli par le postMessage reçu depuis la popup de callback).
+///
+/// Un message dont l'origine n'est pas [apiUri] est jeté : seule la page de
+/// retour de l'API a le droit de fournir des jetons.
+Map<String, String>? readGoogleAuthResult(Uri apiUri) {
   try {
     final raw = _googleAuthResult.dartify();
     if (raw is! Map) return null;
+    if (!isTrustedGoogleAuthOrigin(raw['origin']?.toString(), apiUri)) {
+      _googleAuthResult = null;
+      return null;
+    }
     final accessToken = raw['accessToken']?.toString();
     final refreshToken = raw['refreshToken']?.toString();
     if (accessToken == null || refreshToken == null) return null;
