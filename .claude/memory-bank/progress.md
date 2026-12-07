@@ -891,6 +891,7 @@ Demandée par l'user le 2026-05-18 — **à faire dans une session dédiée**, p
 - ✅ `readChaptersCount` incorrect après suppression → reset explicite
 - ✅ **[2026-08-31]** Mode hors ligne inutilisable (token expiré, token rejeté) → `classifyFailure()` + frontière assouplie + `SessionExpiredException`
 - ✅ **[2026-08-31]** Boucle Cloudflare indéfinie dans le lecteur → bloqueur JS réécrit, `ChallengeAllowlist`, `ChallengeLoopDetector`
+- ✅ **[2026-12-07]** Fiche manga : seule la section du chapitre en cours (dernier lu + 1) est ouverte, elle suit la progression tant que l'utilisateur n'a pas ouvert/fermé de section ; défilement vers elle à l'ouverture. Décision pure `ChapterSectionHelper.sectionIndexToOpen` (testée). L'ancien état persisté des sections (obsolète) n'est plus restauré.
 - ✅ **[2026-08-31]** Progression de lecture perdue hors ligne → `LibraryService.getLibraryEntry` avec repli cache
 
 > Voir `.claude/memory-bank/known-issues.md` pour le détail (et 7 problèmes actifs détectés à l'audit cross-platform de mai 2026).
