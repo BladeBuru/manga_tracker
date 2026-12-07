@@ -1,6 +1,6 @@
 # Progrès — Manga Tracker Flutter
 
-**Version actuelle** : `0.18.1+34` — **Dernière mise à jour** : 2026-10-13
+**Version actuelle** : `0.19.0+35` — **Dernière mise à jour** : 2026-12-07
 
 ---
 
@@ -22,6 +22,34 @@
 ---
 
 ## ✅ Complété
+
+### 🎨 Refonte visuelle « aniverse » + police des cartes (2026-12-07)
+
+Branche `feat/design-aniverse` (base `origin/master`, v0.19.0). **Non poussée,
+non fusionnée.**
+
+- **Police** : cause trouvée — `titleSmall` / `bodySmall` redéfinis sans
+  famille dans `AppTheme` → titres des cartes en Roboto / police système,
+  ligne d'infos à 10 px ; `JetBrainsMono` jamais déclarée (8 fichiers) ;
+  Poppins sur le détail. Nouvelle `AppTypography` (Freeman affichage +
+  Manrope texte), testée.
+- **Thème** : surfaces empilées, bordures fines, `AppComponentThemes`
+  (boutons/pastilles pilule, navigation, fenêtres, champs…).
+- **Composants** : `MangaCard` découpée (cover / meta / open) et restylée
+  (2:3, pastilles sombres, progression sur la jaquette, appui) ; `MangaRow`,
+  `AppChip`, `AppCard`, `AppListTile`, `CoverBadge`, `HomeSectionHeader`.
+- **Navigation** : `NavigationBar` M3 ; rail latéral ≥ 800 dp.
+- **Responsive** : colonnes calculées (`AppBreakpoints.gridColumns`, 2 à 320 dp),
+  cartes de carrousel adaptées.
+- **Web** : CSP `connect-src` + `fonts.gstatic.com` (polices).
+- **Tests** : `test/core/theme/app_typography_test.dart`,
+  `test/core/components/aniverse_components_test.dart` (320 dp ×1,3 et
+  1024 dp, clair/sombre) ; dossiers touchés verts.
+- **À voir à l'écran** : accueil (carrousels, en-têtes), « Tout voir »,
+  bibliothèque (grille), recherche (rangées), détail (titre), profil ami,
+  recos, barre du bas / rail sur tablette paysage.
+- **Reste** : embarquer les polices en assets (premier lancement hors ligne).
+
 
 ### 📖 Lecteur : chapitre lu dans la page + barre du haut progressive (2026-10-13)
 
