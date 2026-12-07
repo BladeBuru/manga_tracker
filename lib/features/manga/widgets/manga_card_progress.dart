@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:mangatracker/core/theme/app_colors.dart';
-import 'package:mangatracker/core/theme/app_radius.dart';
+import 'package:mangatracker/core/theme/app_spacing.dart';
+import 'package:mangatracker/core/theme/app_typography.dart';
 import 'package:mangatracker/l10n/app_localizations.dart';
 
-// Extraits de `manga_card.dart` (2026-09-09) : le fichier depassait la
-// limite de 400 lignes du projet. Rien d'autre n'a change — memes visuels,
-// memes valeurs.
-
-/// Overlay au bas de la cover en mode `compactLibrary` :
-/// gradient noir + texte blanc `read / total` (ou "Terminé" si lu == total).
-/// Source visuelle : `screen-library.jsx` VariantAGrid lignes 270-280.
+/// Bas de la cover en mode `compactLibrary` (refonte « aniverse », 2026-12) :
+/// dégradé sombre, compteur `lus / total` (ou « Terminé ») et fine barre de
+/// progression collée au bord bas de la jaquette.
+///
+/// Avant, la barre était sous la cover : elle prenait une ligne du bloc
+/// texte et séparait le titre de son image.
 class MangaCardProgressOverlay extends StatelessWidget {
   final num? readChapter;
   final num lastChapter;
+
+  /// Épaisseur de la barre de progression.
+  static const double barHeight = 3;
 
   const MangaCardProgressOverlay({
     super.key,
@@ -24,61 +27,69 @@ class MangaCardProgressOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final read = readChapter ?? 0;
     final isFinished = read >= lastChapter && lastChapter > 0;
+    final ratio =
+        lastChapter > 0 ? (read / lastChapter).clamp(0.0, 1.0).toDouble() : 0.0;
+    final style = AppTypography.tabular(
+      Theme.of(context).textTheme.labelSmall,
+    ).copyWith(color: AppColors.onCover, fontWeight: FontWeight.w700);
     return Positioned(
       left: 0,
       right: 0,
       bottom: 0,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      child: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0x00000000),
-              Color(0xCC000000), // ~80 % opaque en bas pour la lisibilité
-            ],
+            colors: [Colors.transparent, AppColors.coverScrim],
           ),
         ),
-        // Compteur réduit plutôt que débordant : « 1024 / 1100 » ne tenait
-        // pas dans une colonne de 320 dp avec un texte agrandi.
-        child: Row(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (isFinished) ...[
-              const Icon(Icons.check_circle, color: Colors.white, size: 11),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  AppLocalizations.of(context)?.completed ?? 'Terminé',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.s,
+                AppSpacing.m,
+                AppSpacing.s,
+                AppSpacing.xs + 2,
               ),
-            ] else
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    '$read / $lastChapter',
-                    maxLines: 1,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.2,
-                      fontFeatures: [FontFeature.tabularFigures()],
+              // Compteur réduit plutôt que débordant : « 1024 / 1100 » ne
+              // tenait pas dans une colonne de 320 dp avec un texte agrandi.
+              child: Row(
+                children: [
+                  if (isFinished) ...[
+                    Icon(
+                      Icons.check_circle_outline,
+                      color: AppColors.onCover,
+                      size: style.fontSize,
                     ),
-                  ),
-                ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Flexible(
+                      child: Text(
+                        AppLocalizations.of(context)?.completed ?? 'Terminé',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: style,
+                      ),
+                    ),
+                  ] else
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          '$read / $lastChapter',
+                          maxLines: 1,
+                          style: style,
+                        ),
+                      ),
+                    ),
+                ],
               ),
+            ),
+            if (lastChapter > 0) _ProgressLine(ratio: ratio),
           ],
         ),
       ),
@@ -86,37 +97,20 @@ class MangaCardProgressOverlay extends StatelessWidget {
   }
 }
 
-/// Barre de progression linéaire affichée sous la cover en mode
-/// `compactLibrary`. Track `dsBgInset`, fill `primary`. Hauteur 4px,
-/// fully rounded. Pas de texte (le compteur est déjà dans l'overlay
-/// blanc sur la cover).
-class MangaCardProgressBar extends StatelessWidget {
-  final num read;
-  final num total;
+/// Barre fine au ras du bord bas de la jaquette. `LinearProgressIndicator`
+/// pour garder la valeur annoncée aux lecteurs d'écran.
+class _ProgressLine extends StatelessWidget {
+  final double ratio;
 
-  const MangaCardProgressBar({
-    super.key,
-    required this.read,
-    required this.total,
-  });
+  const _ProgressLine({required this.ratio});
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final scheme = Theme.of(context).colorScheme;
-    final ratio = total > 0 ? (read / total).clamp(0.0, 1.0).toDouble() : 0.0;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: ClipRRect(
-        borderRadius: AppRadius.circularFull,
-        child: LinearProgressIndicator(
-          value: ratio,
-          minHeight: 4,
-          backgroundColor: AppColors.dsBgInset(brightness),
-          valueColor: AlwaysStoppedAnimation<Color>(scheme.primary),
-        ),
-      ),
+    return LinearProgressIndicator(
+      value: ratio,
+      minHeight: MangaCardProgressOverlay.barHeight,
+      backgroundColor: AppColors.onCoverHairline,
+      color: Theme.of(context).colorScheme.primary,
     );
   }
 }
-

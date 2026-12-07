@@ -159,7 +159,7 @@ void main() {
       );
     });
 
-    test('la cover suit le 3:4 de la colonne', () {
+    test('la cover suit le 2:3 de la colonne', () {
       expect(MangaCard.coverHeightFor(120), MangaCard.defaultCoverHeight);
       expect(
         MangaCard.gridCellWidth(288, columns: 3, spacing: 12),

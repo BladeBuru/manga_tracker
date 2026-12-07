@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mangatracker/core/theme/app_radius.dart';
+import 'package:mangatracker/core/theme/app_spacing.dart';
 
 /// Pastille / chip du design system (style "Google look").
 ///
@@ -64,21 +64,22 @@ class AppChip extends StatelessWidget {
 
     final chip = Material(
       color: bg,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.circularXl,
-        side: side,
-      ),
+      // Pilule (refonte « aniverse », 2026-12) — comme les pastilles
+      // « Aventure » / « 28 ép. » d'aniverse.
+      shape: StadiumBorder(side: side),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: icon != null ? 10 : 12,
-          vertical: 6,
+          horizontal: icon != null
+              ? AppSpacing.s + AppSpacing.xs / 2
+              : AppSpacing.s + AppSpacing.xs,
+          vertical: AppSpacing.xs + 1,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
               Icon(icon, size: 14, color: fg),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
             ],
             // Flexible : un libellé long se termine par « … » au lieu de
             // déborder de la pastille (titres, genres sur 320 dp).
@@ -87,10 +88,8 @@ class AppChip extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: fg,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -101,7 +100,7 @@ class AppChip extends StatelessWidget {
 
     if (onTap == null) return chip;
     return InkWell(
-      borderRadius: AppRadius.circularXl,
+      customBorder: const StadiumBorder(),
       onTap: onTap,
       child: chip,
     );

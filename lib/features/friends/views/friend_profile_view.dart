@@ -190,7 +190,7 @@ class _FriendLibraryContent extends StatelessWidget {
   }
 }
 
-/// Grille de la bibliotheque de l'ami : cover 3:4 derivee de la largeur de
+/// Grille de la bibliotheque de l'ami : cover 2:3 derivee de la largeur de
 /// colonne et cellule calee sur la carte (bloc texte qui suit la taille de
 /// texte). L'ancien ratio fixe (0.62) donnait, sur un ecran de 320, une
 /// cellule plus courte que la cover de 160 : titres sur la rangee suivante.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mangatracker/core/theme/app_colors.dart';
 import 'package:mangatracker/core/theme/app_radius.dart';
 import 'package:mangatracker/core/theme/app_spacing.dart';
 
@@ -7,7 +8,7 @@ import 'package:mangatracker/core/theme/app_spacing.dart';
 ///
 /// Deux variantes, un seul composant — pour ne pas multiplier les motifs de
 /// pastille dans l'application :
-/// - [CoverBadge] : texte court, fond `surface` translucide, haut gauche ;
+/// - [CoverBadge] : texte court, pilule sombre translucide, haut gauche ;
 /// - [CoverBadge.icon] : icone Material seule, fond `primary`, haut droit.
 ///   Reservee aux informations binaires ou le texte serait de trop sur une
 ///   vignette de 120 px. L'information n'est jamais portee par la seule
@@ -37,16 +38,19 @@ class CoverBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isIcon = icon != null;
+    // Langage aniverse (2026-12) : pilule sombre translucide à bordure fine,
+    // lisible sur n'importe quelle jaquette, en clair comme en sombre (une
+    // jaquette est une image : son fond ne suit pas le thème).
     final Widget pill = DecoratedBox(
       decoration: BoxDecoration(
-        color:
-            isIcon ? scheme.primary : scheme.surface.withValues(alpha: 0.92),
-        borderRadius: isIcon ? AppRadius.circularFull : AppRadius.circularSm,
+        color: isIcon ? scheme.primary : AppColors.coverScrim,
+        borderRadius: AppRadius.circularFull,
+        border: Border.all(color: AppColors.onCoverHairline),
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: isIcon ? AppSpacing.xs - 1 : AppSpacing.s - 2,
-          vertical: isIcon ? AppSpacing.xs - 1 : AppSpacing.xs - 2,
+          horizontal: isIcon ? AppSpacing.xs : AppSpacing.s,
+          vertical: AppSpacing.xs - 1,
         ),
         child: isIcon
             ? Icon(icon, size: AppSpacing.m - 2, color: scheme.onPrimary)
@@ -55,8 +59,7 @@ class CoverBadge extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurface,
-                      fontWeight: FontWeight.w700,
+                      color: AppColors.onCover,
                     ),
               ),
       ),

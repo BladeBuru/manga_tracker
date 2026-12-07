@@ -6,7 +6,7 @@ import 'package:mangatracker/features/manga/widgets/manga_card.dart';
 /// Dimensions de l'accueil catalogue derivees de la largeur disponible.
 ///
 /// Un seul endroit pour la largeur des cartes, la hauteur des covers (ratio
-/// 3:4) et le padding de page : les carrousels, les squelettes et la page
+/// 2:3) et le padding de page : les carrousels, les squelettes et la page
 /// « Tout voir » lisent les memes valeurs, donc restent alignes.
 class HomeLayoutMetrics {
   /// Hauteur du bloc texte sous la cover d'une [MangaCard] non compacte
@@ -21,7 +21,7 @@ class HomeLayoutMetrics {
       MangaCard.textBlockHeightFor(textScaler);
 
   /// Ecart entre deux cartes d'un carrousel.
-  static const double cardGap = AppSpacing.s + AppSpacing.xs;
+  static const double cardGap = AppBreakpoints.gridGap;
 
   /// Ecart vertical entre deux sections.
   static const double sectionGap = AppSpacing.l;
@@ -41,16 +41,12 @@ class HomeLayoutMetrics {
     return AppSpacing.m;
   }
 
-  /// Largeur d'une carte de carrousel : plus large a mesure que l'ecran
-  /// grandit, et de toute facon plus de cartes visibles.
-  double get cardWidth {
-    if (breakpoints.isWide) return 160;
-    if (breakpoints.isDesktop) return 148;
-    if (breakpoints.isTablet) return 136;
-    return 120;
-  }
+  /// Largeur d'une carte de carrousel : environ 2,6 cartes visibles sur un
+  /// telephone, plus grandes et plus nombreuses au-dela
+  /// ([AppBreakpoints.carouselCardWidth]).
+  double get cardWidth => breakpoints.carouselCardWidth;
 
-  /// Cover au ratio 3:4.
+  /// Cover au ratio de [MangaCard.coverAspect] (2:3).
   double get coverHeight => MangaCard.coverHeightFor(cardWidth);
 
   /// Hauteur totale d'une carte (cover + bloc texte a la taille de texte
@@ -62,7 +58,7 @@ class HomeLayoutMetrics {
   int get gridColumns => breakpoints.gridColumns;
 
   /// Ratio largeur/hauteur des cellules de la grille, calcule pour que la
-  /// cover garde son 3:4 quelle que soit la largeur de colonne, et que le
+  /// cover garde son 2:3 quelle que soit la largeur de colonne, et que le
   /// bloc texte suive la taille de texte de l'utilisateur.
   double gridAspectRatio(
     double contentWidth, {
@@ -76,7 +72,7 @@ class HomeLayoutMetrics {
             cardTextBlockHeightFor(textScaler));
   }
 
-  /// Hauteur de cover d'une cellule de grille (ratio 3:4).
+  /// Hauteur de cover d'une cellule de grille (ratio 2:3).
   double gridCoverHeight(double contentWidth, {double spacing = cardGap}) =>
       MangaCard.coverHeightFor(_gridCellWidth(contentWidth, spacing));
 
