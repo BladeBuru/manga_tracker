@@ -175,6 +175,7 @@ class _PaginatedRecommendationsViewState
     // Un seul chemin de rendu depuis l'ajout de l'astuce : deux en-tetes
     // optionnels (bandeau cold start, astuce d'usage) puis la grille.
     return CustomScrollView(
+      key: const PageStorageKey<String>('recommendations-all'),
       slivers: [
         if (_libraryEmpty)
           SliverToBoxAdapter(

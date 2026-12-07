@@ -136,6 +136,7 @@ class _StatsContent extends StatelessWidget {
           final bp = AppBreakpoints.of(constraints.maxWidth);
           final hPad = bp.isAtLeastTablet ? 32.0 : 16.0;
           return ListView(
+            key: const PageStorageKey<String>('stats'),
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 24),
             children: [

@@ -122,6 +122,9 @@ class _SearchResultsListState extends State<SearchResultsList> {
         ),
         Expanded(
           child: ListView.builder(
+            // Position conservée si la liste est recréée (bandeau hors
+            // ligne, retour d'une fiche) ; propre à chaque recherche.
+            key: PageStorageKey<String>('search-results:${state.query}'),
             controller: _scrollController,
             padding: EdgeInsets.zero,
             itemCount: state.results.length + (showFooter ? 1 : 0),

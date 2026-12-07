@@ -44,9 +44,19 @@ Uri currentLocation(BuildContext context) {
 /// La demande vient d'un refus du serveur (`SessionRejectedBanner`…) : la
 /// session est marquée rejetée, sinon le garde renverrait aussitôt une
 /// session encore « connectée » hors de `/login`.
-void goToLogin(BuildContext context) {
-  if (getIt.isRegistered<AuthSession>()) getIt<AuthSession>().markRejected();
-  context.go(loginLocationFor(currentLocation(context)));
+void goToLogin(BuildContext context) => goToLoginCallback(context)();
+
+/// [goToLogin] résolu tout de suite, appelé plus tard : pour un rappel
+/// différé (action d'un `SnackBar`) dont le contexte a pu disparaître.
+/// Remplace les `router.push('/login')` : la connexion empilée bloque le
+/// retour (`AuthScaffold(canPop: false)`) — l'utilisateur restait coincé.
+VoidCallback goToLoginCallback(BuildContext context) {
+  final router = GoRouter.of(context);
+  final location = loginLocationFor(currentLocation(context));
+  return () {
+    if (getIt.isRegistered<AuthSession>()) getIt<AuthSession>().markRejected();
+    router.go(location);
+  };
 }
 
 

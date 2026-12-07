@@ -126,6 +126,7 @@ class _FriendLibraryContent extends StatelessWidget {
       builder: (context, constraints) {
         final bp = AppBreakpoints.of(constraints.maxWidth);
         return CustomScrollView(
+          key: const PageStorageKey<String>('friend-profile'),
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
