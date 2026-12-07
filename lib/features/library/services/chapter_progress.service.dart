@@ -60,8 +60,41 @@ class ChapterProgressService {
       _reportsOverride ?? getIt<ChapterReportService>();
   LibraryService get _library => _libraryOverride ?? getIt<LibraryService>();
 
-  /// Progressions appliquées sur le serveur (jamais une mise en file).
+  /// Progressions appliquées sur le serveur (jamais une mise en file), plus
+  /// les chapitres terminés annoncés par les lecteurs
+  /// ([announceReaderCommit], marqués `fromReader`).
   Stream<ChapterProgressChange> get changes => _changes.stream;
+
+  /// Annonce un chapitre TERMINÉ que le lecteur vient d'enregistrer.
+  ///
+  /// Les lecteurs écrivent par `LibraryService.saveChapterProgress` (booléen,
+  /// file hors ligne comprise), qui ne prévenait personne : la fiche ouverte
+  /// sous le lecteur ne l'apprenait que par un rechargement lancé au retour —
+  /// rechargement qui part sans attendre les enregistrements encore en vol
+  /// et peut relire une valeur en retard (cache hors ligne compris). La fiche
+  /// rouvrait alors l'ancien chapitre tant qu'on ne tirait pas pour
+  /// rafraîchir. N'appeler qu'après un enregistrement accepté (ou mis en
+  /// file) : n'enregistre rien, ne fait que prévenir.
+  void announceReaderCommit(int muId, int readChapters) {
+    if (_changes.isClosed || readChapters < 0) return;
+    _changes.add(ChapterProgressChange(
+      muId: muId,
+      readChapters: readChapters,
+      fromReader: true,
+    ));
+  }
+
+  /// [announceReaderCommit] sur l'instance partagée — silencieux si elle
+  /// n'est pas enregistrée (tests de widget) : prévenir ne doit jamais faire
+  /// échouer un enregistrement.
+  static void announceFromReader(int muId, int readChapters) {
+    try {
+      if (!getIt.isRegistered<ChapterProgressService>()) return;
+      getIt<ChapterProgressService>().announceReaderCommit(muId, readChapters);
+    } catch (e) {
+      debugPrint('⚠️ ChapterProgressService: annonce du lecteur perdue ($e)');
+    }
+  }
 
   /// Enregistre [readChapters] (« dernier chapitre TERMINÉ ») pour [muId].
   ///

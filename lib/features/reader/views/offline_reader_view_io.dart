@@ -6,6 +6,7 @@ import 'package:mangatracker/features/download/models/downloaded_chapter.model.d
 import 'package:mangatracker/features/download/services/download_manager_service.dart';
 import 'package:mangatracker/features/library/services/chapter_log.service.dart';
 import 'package:mangatracker/features/library/services/library.service.dart';
+import 'package:mangatracker/features/library/services/chapter_progress.service.dart';
 import 'package:mangatracker/core/service_locator/service_locator.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'dart:io';
@@ -144,6 +145,9 @@ class _OfflineReaderViewState extends State<OfflineReaderView>
       return;
     }
     _hasSavedProgress = true;
+    // Même règle que le lecteur en ligne : la fiche dessous l'apprend tout
+    // de suite, sans dépendre du rechargement lancé au retour.
+    ChapterProgressService.announceFromReader(widget.muId, chapter);
     // Journal additif (Stats v2) — fire-and-forget, cf. RETRO-015.
     unawaited(
       _chapterLogService

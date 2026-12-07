@@ -57,6 +57,13 @@ class DetailBloc extends Bloc<DetailEvent, DetailState> {
   /// l'enregistrement de « 124 » (cf. [_keepNewerProgress]).
   int _progressWrites = 0;
 
+  /// Dernier chapitre TERMINÉ annoncé par le lecteur pendant la vie de cette
+  /// fiche : plancher de « chapitres lus » tant qu'un chargement (réseau en
+  /// retard, cache hors ligne) ne l'a pas rattrapé. Effacé par toute action
+  /// explicite qui peut faire reculer la progression (tap, retrait, autre
+  /// écran). Cf. [_withReaderFloor].
+  int? _readerFloor;
+
   /// Numéro du dernier échec signalé ([DetailActionFailed.attempt]).
   int _failureAttempt = 0;
 
@@ -71,6 +78,7 @@ class DetailBloc extends Bloc<DetailEvent, DetailState> {
         super(const DetailInitial()) {
     on<LoadMangaDetail>(_onLoadMangaDetail);
     on<RefreshMangaDetail>(_onRefreshMangaDetail);
+    on<ReaderProgressReported>(_onReaderProgressReported);
     on<AddToLibrary>(_onAddToLibrary);
     on<RemoveFromLibrary>(_onRemoveFromLibrary);
     on<UpdateReadingStatus>(_onUpdateReadingStatus);
@@ -378,6 +386,7 @@ class DetailBloc extends Bloc<DetailEvent, DetailState> {
     if (state is! DetailLoaded) return;
     
     final currentState = state as DetailLoaded;
+    _readerFloor = null;
     
     // Vérifier si on est offline
     final isOffline = !_connectivityService.isConnected;
