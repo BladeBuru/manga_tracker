@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import 'app_colors.dart';
+import 'app_component_themes.dart';
+import 'app_typography.dart';
 
 class AppTheme {
   /// Couleurs « conteneur » (blocs tonals, pastilles, boutons tonals)
@@ -28,93 +30,78 @@ class AppTheme {
     );
   }
 
-  // Override de `FilledButton.tonal` retiré du theme global car ça
-  // affecterait aussi `FilledButton` plain. Les call sites qui veulent
-  // un tonal rouge utilisent directement
-  // `FilledButton.styleFrom(backgroundColor: scheme.primaryContainer,
-  //                         foregroundColor: scheme.onPrimaryContainer)`.
-  // Voir `AppEmptyState`, `AppErrorState`.
+  /// Thème complet : typographie ([AppTypography]) et composants
+  /// ([AppComponentThemes]) dérivés du même `ColorScheme`.
+  static ThemeData _build(ColorScheme scheme, Color scaffold) {
+    final textTheme = AppTypography.textTheme(scheme);
+    return AppComponentThemes.apply(
+      ThemeData(
+        useMaterial3: true,
+        colorScheme: scheme,
+        scaffoldBackgroundColor: scaffold,
+        textTheme: textTheme,
+        // Les icônes « outlined » ont un trait fin : un gris trop clair les
+        // efface. onSurfaceVariant = texte secondaire du design system.
+        iconTheme: IconThemeData(color: scheme.onSurfaceVariant),
+      ),
+      scheme,
+      textTheme,
+    );
+  }
+
+  // **Refactor 2026-05-18** : `secondary` était `accent` (orange #FF9800)
+  // → Material 3 utilise `secondary` pour de nombreux composants natifs
+  // (bordures SegmentedButton, OutlinedButton, ChipThemeData side…). On
+  // utilise `primary` (rouge) comme secondaire ; les rares usages volontaires
+  // d'orange passent par `AppColors.warning`.
+  //
+  // **Refonte 2026-12 (aniverse)** : surfaces empilées (`surfaceContainer*`
+  // n'étaient pas renseignées : toutes valaient `surface`, les cartes ne se
+  // détachaient pas du fond), texte secondaire `onSurfaceVariant` et
+  // bordures fines `outlineVariant` du design system V1.
 
   // Thème clair
-  static final ThemeData light = () {
-    final colorScheme = ColorScheme.light(
-      primary: AppColors.primary,
-      // **Refactor 2026-05-18** : `secondary` était `accent` (orange #FF9800)
-      // → Material 3 utilise `secondary` pour DES TONNES de composants natifs
-      // (bordures SegmentedButton, OutlinedButton, ChipThemeData side, etc.).
-      // Résultat : orange partout dans l'app sans qu'on demande. On utilise
-      // désormais `primary` (rouge) comme secondaire — tous les composants
-      // natifs qui voulaient un accent prennent le rouge identitaire au lieu
-      // de l'orange parasite. Les rares usages volontaires d'orange (warnings
-      // d'expiration de mdp, etc.) passent par `AppColors.warning` direct.
-      secondary: AppColors.primary,
-      surfaceContainerHighest: Colors.grey.shade200,
-      shadow: Colors.black,
-    );
-    return ThemeData(
-      scaffoldBackgroundColor: AppColors.background,
-      colorScheme: _withTonalContainers(colorScheme),
-      // NOTE : on n'utilise PAS l'override `_tonalRedOverride` ici car
-      // ça affecterait aussi les `FilledButton` plain. À la place, on
-      // demande explicitement aux call sites d'utiliser
-      // `FilledButton.styleFrom(backgroundColor: scheme.primaryContainer,
-      // foregroundColor: scheme.onPrimaryContainer)` quand ils veulent
-      // une variante tonal "rouge". Voir `AppEmptyState`, `AppErrorState`.
-      // **Refactor 2026-05-18** : passage Inter → Manrope (design system V1
-      // « Refined Classic » du handoff Claude Design). Manrope a une grosse
-      // densité optique + features OpenType (cv11, ss01, ss03) qui donnent
-      // un look plus moderne / éditorial cohérent avec le reste de la refonte.
-      textTheme: GoogleFonts.manropeTextTheme().copyWith(
-        titleSmall: TextStyle(
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
-          color: AppColors.textTitle,
-        ),
-        bodySmall: TextStyle(
-          fontSize: 10,
-          color: AppColors.textMuted,
-        ),
+  static final ThemeData light = _build(
+    _withTonalContainers(
+      const ColorScheme.light(
+        primary: AppColors.primary,
+        secondary: AppColors.primary,
+        surface: AppColors.background,
+        onSurface: AppColors.dsTextLight,
+        onSurfaceVariant: AppColors.dsText2Light,
+        surfaceContainerLowest: AppColors.background,
+        surfaceContainerLow: AppColors.lightContainerLow,
+        surfaceContainer: AppColors.lightContainer,
+        surfaceContainerHigh: AppColors.lightContainerHigh,
+        surfaceContainerHighest: AppColors.lightContainerHighest,
+        outline: AppColors.dsText3Light,
+        outlineVariant: AppColors.dsHairlineLight,
+        shadow: Colors.black,
       ),
-      useMaterial3: true,
-    );
-  }();
+    ),
+    AppColors.background,
+  );
 
   // Thème sombre
-  static final ThemeData dark = () {
-    final colorScheme = ColorScheme.dark(
-      primary: AppColors.primary,
-      // **Refactor 2026-05-18** : `secondary` était `accent` (orange #FF9800)
-      // → Material 3 utilise `secondary` pour DES TONNES de composants natifs
-      // (bordures SegmentedButton, OutlinedButton, ChipThemeData side, etc.).
-      // Résultat : orange partout dans l'app sans qu'on demande. On utilise
-      // désormais `primary` (rouge) comme secondaire — tous les composants
-      // natifs qui voulaient un accent prennent le rouge identitaire au lieu
-      // de l'orange parasite. Les rares usages volontaires d'orange (warnings
-      // d'expiration de mdp, etc.) passent par `AppColors.warning` direct.
-      secondary: AppColors.primary,
-      surface: const Color(0xFF1E1E1E),
-      surfaceContainerHighest: const Color(0xFF2C2C2C),
-      onSurface: Colors.white,
-      onPrimary: Colors.white,
-      outline: Colors.grey.shade700,
-      shadow: Colors.black,
-    );
-    return ThemeData(
-      scaffoldBackgroundColor: const Color(0xFF121212),
-      colorScheme: _withTonalContainers(colorScheme),
-      textTheme:
-          GoogleFonts.manropeTextTheme(ThemeData.dark().textTheme).copyWith(
-        titleSmall: const TextStyle(
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
-          color: Colors.white,
-        ),
-        bodySmall: TextStyle(
-          fontSize: 10,
-          color: Colors.grey.shade400,
-        ),
+  static final ThemeData dark = _build(
+    _withTonalContainers(
+      const ColorScheme.dark(
+        primary: AppColors.primary,
+        onPrimary: AppColors.onPrimaryText,
+        secondary: AppColors.primary,
+        surface: AppColors.darkSurface,
+        onSurface: Colors.white,
+        onSurfaceVariant: AppColors.dsText2Dark,
+        surfaceContainerLowest: AppColors.darkContainerLowest,
+        surfaceContainerLow: AppColors.darkContainerLow,
+        surfaceContainer: AppColors.darkContainer,
+        surfaceContainerHigh: AppColors.darkContainerHigh,
+        surfaceContainerHighest: AppColors.darkContainerHighest,
+        outline: AppColors.dsText3Dark,
+        outlineVariant: AppColors.dsHairlineDark,
+        shadow: Colors.black,
       ),
-      useMaterial3: true,
-    );
-  }();
+    ),
+    AppColors.darkBackground,
+  );
 }

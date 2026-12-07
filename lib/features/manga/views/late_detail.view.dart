@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:mangatracker/core/router/app_router.dart' show AuthorPageExtras;
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/notifier/notifier.dart';
@@ -267,9 +266,7 @@ class _LateDetailViewState extends State<LateDetailView> {
     final l10n = AppLocalizations.of(context);
     final title = Text(
       headerTitle,
-      style: GoogleFonts.poppins(
-        textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-      ),
+      style: Theme.of(context).textTheme.titleLarge,
     );
     if (!widget.inLibrary) return title;
     final report = TextButton.icon(
@@ -645,13 +642,7 @@ class _LateDetailViewState extends State<LateDetailView> {
                         final l10n = AppLocalizations.of(context);
                         return Text(
                           l10n?.associatedNames ?? 'Noms associés',
-                          style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
+                          style: Theme.of(context).textTheme.titleMedium,
                         );
                       },
                     ),
@@ -738,10 +729,7 @@ class _LateDetailViewState extends State<LateDetailView> {
                     final l10n = AppLocalizations.of(context);
                     return Text(
                       l10n?.synopsis ?? 'Synopsis',
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(fontSize: 18),
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: Theme.of(context).textTheme.titleLarge,
                     );
                   },
                 ),

@@ -18,6 +18,20 @@ class AppRadius {
   /// progression). Remplace les `BorderRadius.circular(999)` en dur.
   static const double full = 999.0;
 
+  // ─── Rayons sémantiques (refonte « aniverse », 2026-12) ───
+
+  /// Jaquette manga (`rounded-xl` d'aniverse : 14 px).
+  static const double cover = 14.0;
+
+  /// Carte de contenu, tuile de liste, champ de saisie.
+  static const double card = xxxl;
+
+  /// Fenêtres et feuilles du bas.
+  static const double sheet = 24.0;
+
+  static final BorderRadius circularCover = BorderRadius.circular(cover);
+  static final BorderRadius circularCard = BorderRadius.circular(card);
+
   static final BorderRadius circularXs = BorderRadius.circular(xs);
   static final BorderRadius circularSm = BorderRadius.circular(sm);
   static final BorderRadius circularMd = BorderRadius.circular(md);
@@ -31,4 +45,3 @@ class AppRadius {
 
   static BorderRadius circular(double radius) => BorderRadius.circular(radius);
 }
-

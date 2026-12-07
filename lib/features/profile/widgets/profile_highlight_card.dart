@@ -229,7 +229,6 @@ class _ProfileHighlightCardState extends State<ProfileHighlightCard> {
                     Text(
                       'v${_cleanVersion(_currentVersion)}',
                       style: TextStyle(
-                        fontFamily: 'JetBrainsMono',
                         fontFeatures: const [FontFeature.tabularFigures()],
                         fontSize: 11.5,
                         color: AppColors.dsText2(brightness),

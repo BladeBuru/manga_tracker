@@ -42,6 +42,41 @@ class AppColors {
   static const Color dsText3Dark = Color(0xFF82828B); // --text-3
   static const Color dsRedSoftDark = Color(0xFF4A1F1F); // --red-soft
 
+  // ─────────────────────────────────────────────────────────────────────────
+  // Refonte « aniverse » (2026-12) : échelle de surfaces empilées et voile
+  // des jaquettes. La couleur d'accentuation (`primary`) ne change pas.
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// Fond de l'application en sombre (presque noir, comme aniverse).
+  static const Color darkBackground = Color(0xFF0E0E10);
+
+  /// Surfaces sombres empilées : fond < conteneur bas < conteneur < haut.
+  static const Color darkSurface = Color(0xFF151517);
+  static const Color darkContainerLowest = Color(0xFF0B0B0D);
+  static const Color darkContainerLow = Color(0xFF18181B);
+  static const Color darkContainer = Color(0xFF1E1E21);
+  static const Color darkContainerHigh = Color(0xFF26262A);
+  static const Color darkContainerHighest = Color(0xFF2E2E33);
+
+  /// Surfaces claires empilées (blanc cassé chaud du design system V1).
+  static const Color lightContainerLow = dsBgLight;
+  static const Color lightContainer = dsBgInsetLight;
+  static const Color lightContainerHigh = Color(0xFFEDECE9);
+  static const Color lightContainerHighest = dsBorderLight;
+
+  /// Voile sombre posé sur une jaquette (dégradé bas, pastilles) : la
+  /// jaquette est une image, son fond ne suit pas le thème clair / sombre.
+  static const Color coverScrim = Color(0xB3000000);
+
+  /// Voile léger des pastilles flottantes sur une jaquette (`bg-black/30`).
+  static const Color coverScrimSoft = Color(0x66000000);
+
+  /// Texte et icônes posés sur [coverScrim].
+  static const Color onCover = Color(0xFFFFFFFF);
+
+  /// Bordure fine des pastilles sur jaquette (`border-white/15`).
+  static const Color onCoverHairline = Color(0x26FFFFFF);
+
   /// Helper : `bg-inset` selon brightness.
   static Color dsBgInset(Brightness b) =>
       b == Brightness.dark ? dsBgInsetDark : dsBgInsetLight;

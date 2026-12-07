@@ -58,7 +58,6 @@ class StatsSectionRow extends StatelessWidget {
             value,
             textAlign: TextAlign.right,
             style: TextStyle(
-              fontFamily: 'JetBrainsMono',
               fontFeatures: const [FontFeature.tabularFigures()],
               fontSize: 14.5,
               fontWeight: FontWeight.w600,

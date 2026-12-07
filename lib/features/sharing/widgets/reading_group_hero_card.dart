@@ -59,7 +59,6 @@ class ReadingGroupHeroCard extends StatelessWidget {
             child: Text(
               l10n.readingGroupSectionHero.toUpperCase(),
               style: TextStyle(
-                fontFamily: 'JetBrainsMono',
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.6,
@@ -202,7 +201,6 @@ class _HeroMemberColumn extends StatelessWidget {
           hasRead ? 'ch. $read' : l10n.readingGroupNotStarted,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'JetBrainsMono',
             fontFeatures: const [FontFeature.tabularFigures()],
             fontSize: 12.5,
             color: AppColors.dsText2(brightness),

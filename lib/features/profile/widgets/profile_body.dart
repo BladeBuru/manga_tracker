@@ -231,7 +231,6 @@ class _ProfileFooterState extends State<ProfileFooter> {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'JetBrainsMono',
             fontFeatures: const [FontFeature.tabularFigures()],
             fontSize: 11,
             letterSpacing: 0.44, // 0.04em * 11
