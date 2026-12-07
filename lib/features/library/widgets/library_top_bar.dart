@@ -19,6 +19,10 @@ class LibraryTopBar extends StatelessWidget {
   final VoidCallback onToggleDownloadedFilter;
   final VoidCallback onOpenDownloads;
   final VoidCallback onToggleView;
+
+  /// Calendrier des sorties estimées (2026-12) — bouton masqué si `null`.
+  final VoidCallback? onOpenCalendar;
+  final String? openCalendarTooltip;
   final String? toggleDownloadedTooltip;
   final String? openDownloadsTooltip;
   final String? toggleViewTooltip;
@@ -31,6 +35,8 @@ class LibraryTopBar extends StatelessWidget {
     required this.onToggleDownloadedFilter,
     required this.onOpenDownloads,
     required this.onToggleView,
+    this.onOpenCalendar,
+    this.openCalendarTooltip,
     this.toggleDownloadedTooltip,
     this.openDownloadsTooltip,
     this.toggleViewTooltip,
@@ -56,6 +62,15 @@ class LibraryTopBar extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (onOpenCalendar != null) ...[
+            _LibActionButton(
+              icon: Icons.event_note_outlined,
+              active: false,
+              onTap: onOpenCalendar!,
+              tooltip: openCalendarTooltip,
+            ),
+            const SizedBox(width: 6),
+          ],
           _LibActionButton(
             icon: showDownloadedOnly
                 ? Icons.download_rounded

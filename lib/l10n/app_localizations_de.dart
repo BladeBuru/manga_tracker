@@ -3085,4 +3085,160 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get carouselNext => 'Nächste Titel';
+
+  @override
+  String get statsHistorySeeAll => 'Gesamten Verlauf anzeigen';
+
+  @override
+  String get readingHistoryTitle => 'Leseverlauf';
+
+  @override
+  String get readingHistoryEmptyTitle => 'Noch keine Lektüre erfasst';
+
+  @override
+  String get readingHistoryEmptySubtitle =>
+      'Beendete Kapitel erscheinen hier, Tag für Tag.';
+
+  @override
+  String get readingHistoryLoadError => 'Verlauf konnte nicht geladen werden.';
+
+  @override
+  String get readingHistoryLoadMoreError =>
+      'Weitere Einträge konnten nicht geladen werden.';
+
+  @override
+  String get statsKeyFiguresTitle => 'Auf einen Blick';
+
+  @override
+  String get statsLast7Days => 'Letzte 7 Tage';
+
+  @override
+  String get statsThisMonth => 'Diesen Monat';
+
+  @override
+  String statsPreviousMonthCompare(int count) {
+    return '$count im letzten Monat';
+  }
+
+  @override
+  String get statsCurrentStreak => 'Aktuelle Serie';
+
+  @override
+  String statsLongestStreak(int count) {
+    return 'Rekord: $count T';
+  }
+
+  @override
+  String statsDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage',
+      one: '1 Tag',
+      zero: '0 Tage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsActiveDays => 'Aktive Tage (30 T)';
+
+  @override
+  String statsAveragePerDay(String value) {
+    return '$value Kap. pro aktivem Tag';
+  }
+
+  @override
+  String get statsMonthlyTitle => 'Letzte 12 Monate';
+
+  @override
+  String get statsWeekdayTitle => 'Deine Lesetage';
+
+  @override
+  String get statsTopSeriesTitle => 'Meistgelesene Serien';
+
+  @override
+  String get releaseCalendarTitle => 'Erscheinungskalender';
+
+  @override
+  String get releaseCalendarEstimated => 'Geschätzt';
+
+  @override
+  String get releaseCalendarConfidenceHigh => 'Hohe Sicherheit';
+
+  @override
+  String get releaseCalendarConfidenceMedium => 'Mittlere Sicherheit';
+
+  @override
+  String get releaseCalendarConfidenceLow => 'Geringe Sicherheit';
+
+  @override
+  String releaseCalendarNextChapter(String chapter) {
+    return 'Kapitel $chapter erwartet';
+  }
+
+  @override
+  String releaseCalendarRhythmWeekday(String weekday) {
+    return 'Meist am $weekday';
+  }
+
+  @override
+  String releaseCalendarRhythmEvery(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Alle $days Tage',
+      one: 'Jeden Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get releaseCalendarLate => 'Hinter dem üblichen Rhythmus';
+
+  @override
+  String get releaseCalendarTomorrow => 'Morgen';
+
+  @override
+  String get releaseCalendarEmptyTitle => 'Keine geschätzten Erscheinungen';
+
+  @override
+  String get releaseCalendarEmptySubtitle =>
+      'Keine Serie deiner Bibliothek erscheint regelmäßig genug für die nächsten Tage.';
+
+  @override
+  String get releaseCalendarDisclaimer =>
+      'Die Daten werden aus früheren Erscheinungen geschätzt: Pausen oder Verzögerungen können sie verschieben.';
+
+  @override
+  String get releaseCalendarNotPredictedTitle => 'Ohne Schätzung';
+
+  @override
+  String releaseCalendarBeyond(int count) {
+    return 'Später: $count';
+  }
+
+  @override
+  String releaseCalendarIrregular(int count) {
+    return 'Unregelmäßig: $count';
+  }
+
+  @override
+  String releaseCalendarHiatus(int count) {
+    return 'Pausiert: $count';
+  }
+
+  @override
+  String releaseCalendarInsufficient(int count) {
+    return 'Zu wenige bekannte Erscheinungen: $count';
+  }
+
+  @override
+  String releaseCalendarCompleted(int count) {
+    return 'Abgeschlossen: $count';
+  }
+
+  @override
+  String get releaseCalendarLoadError =>
+      'Kalender konnte nicht geladen werden.';
 }

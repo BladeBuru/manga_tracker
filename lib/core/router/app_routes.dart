@@ -27,11 +27,13 @@ import 'package:mangatracker/features/profile/views/custom_selectors_page.dart';
 import 'package:mangatracker/features/profile/views/my_data_view.dart';
 import 'package:mangatracker/features/profile/views/notifications_settings_page.dart';
 import 'package:mangatracker/features/reader/views/offline_reader_view.dart';
+import 'package:mangatracker/features/release_calendar/views/release_calendar_page.dart';
 import 'package:mangatracker/features/recommendations/views/paginated_recommendations_view.dart';
 import 'package:mangatracker/features/recommendations/views/recommendations_by_genre_view.dart';
 import 'package:mangatracker/features/sharing/views/inbox_page.dart';
 import 'package:mangatracker/features/sharing/views/reading_group_detail_page.dart';
 import 'package:mangatracker/features/sharing/views/reading_groups_list_page.dart';
+import 'package:mangatracker/features/stats/views/reading_history_page.dart';
 import 'package:mangatracker/features/stats/views/stats_view.dart';
 
 int _intParam(GoRouterState state, String name) =>
@@ -164,6 +166,14 @@ List<RouteBase> buildDetailRoutes() => [
         const RecommendationsByGenreView(),
       ),
       _page('/stats', 'stats', const StatsView()),
+      // Historique complet de lecture — « Voir plus » sous « Dernières lectures ».
+      _page('/stats/history', 'reading-history', const ReadingHistoryPage()),
+      // Calendrier des sorties estimées — bouton de la barre « Bibliothèque ».
+      _page(
+        '/release-calendar',
+        'release-calendar',
+        const ReleaseCalendarPage(),
+      ),
       // `?tab=pending` : arrivée depuis une pastille / une notification.
       GoRoute(
         path: '/friends',

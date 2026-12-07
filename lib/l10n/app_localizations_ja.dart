@@ -2928,4 +2928,153 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get carouselNext => '次のタイトル';
+
+  @override
+  String get statsHistorySeeAll => '履歴をすべて見る';
+
+  @override
+  String get readingHistoryTitle => '読書履歴';
+
+  @override
+  String get readingHistoryEmptyTitle => 'まだ読書記録がありません';
+
+  @override
+  String get readingHistoryEmptySubtitle => '読み終えた章が日ごとにここに表示されます。';
+
+  @override
+  String get readingHistoryLoadError => '履歴を読み込めませんでした。';
+
+  @override
+  String get readingHistoryLoadMoreError => '続きを読み込めませんでした。';
+
+  @override
+  String get statsKeyFiguresTitle => 'ひと目でわかる';
+
+  @override
+  String get statsLast7Days => '過去7日間';
+
+  @override
+  String get statsThisMonth => '今月';
+
+  @override
+  String statsPreviousMonthCompare(int count) {
+    return '先月は$count';
+  }
+
+  @override
+  String get statsCurrentStreak => '連続記録';
+
+  @override
+  String statsLongestStreak(int count) {
+    return '最長：$count日';
+  }
+
+  @override
+  String statsDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsActiveDays => 'アクティブ日数（30日）';
+
+  @override
+  String statsAveragePerDay(String value) {
+    return 'アクティブ日あたり$value章';
+  }
+
+  @override
+  String get statsMonthlyTitle => '過去12か月の活動';
+
+  @override
+  String get statsWeekdayTitle => 'よく読む曜日';
+
+  @override
+  String get statsTopSeriesTitle => 'よく読んだ作品';
+
+  @override
+  String get releaseCalendarTitle => '発売カレンダー';
+
+  @override
+  String get releaseCalendarEstimated => '予測';
+
+  @override
+  String get releaseCalendarConfidenceHigh => '信頼度：高';
+
+  @override
+  String get releaseCalendarConfidenceMedium => '信頼度：中';
+
+  @override
+  String get releaseCalendarConfidenceLow => '信頼度：低';
+
+  @override
+  String releaseCalendarNextChapter(String chapter) {
+    return '第$chapter話の予定';
+  }
+
+  @override
+  String releaseCalendarRhythmWeekday(String weekday) {
+    return 'ふだんは$weekday';
+  }
+
+  @override
+  String releaseCalendarRhythmEvery(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日ごと',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get releaseCalendarLate => 'いつもより遅れています';
+
+  @override
+  String get releaseCalendarTomorrow => '明日';
+
+  @override
+  String get releaseCalendarEmptyTitle => '予測できる発売はありません';
+
+  @override
+  String get releaseCalendarEmptySubtitle =>
+      'ライブラリに、近日中の発売を予測できるほど規則的な作品がありません。';
+
+  @override
+  String get releaseCalendarDisclaimer => '過去の発売日から予測した日付です。休載や遅れでずれることがあります。';
+
+  @override
+  String get releaseCalendarNotPredictedTitle => '予測なし';
+
+  @override
+  String releaseCalendarBeyond(int count) {
+    return 'それ以降：$count';
+  }
+
+  @override
+  String releaseCalendarIrregular(int count) {
+    return '不定期：$count';
+  }
+
+  @override
+  String releaseCalendarHiatus(int count) {
+    return '休載中：$count';
+  }
+
+  @override
+  String releaseCalendarInsufficient(int count) {
+    return '発売データ不足：$count';
+  }
+
+  @override
+  String releaseCalendarCompleted(int count) {
+    return '完結：$count';
+  }
+
+  @override
+  String get releaseCalendarLoadError => 'カレンダーを読み込めませんでした。';
 }

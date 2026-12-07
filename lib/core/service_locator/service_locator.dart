@@ -50,6 +50,8 @@ import '../../features/reader/services/webview_navigation_service.dart';
 import '../../features/reader/services/reading_position.service.dart';
 import '../../features/reader/services/reading_resume_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../features/stats/services/reading_history.service.dart';
+import '../../features/release_calendar/services/release_calendar.service.dart';
 
 GetIt getIt = GetIt.instance;
 
@@ -248,6 +250,14 @@ void setupServiceLocator() {
   // à l'appel. `NotificationCountsService` le lit aussi à l'appel.
   getIt.registerLazySingleton<NotificationsService>(
       () => NotificationsService());
+
+  // Historique complet de lecture (2026-12). Mêmes précautions : AJOUTÉ EN
+  // FIN, en lazy et SANS `dependsOn` — dépendances résolues à l'appel.
+  getIt.registerLazySingleton<ReadingHistoryService>(
+      () => ReadingHistoryService());
+  // Calendrier des sorties estimées (2026-12) — mêmes précautions.
+  getIt.registerLazySingleton<ReleaseCalendarService>(
+      () => ReleaseCalendarService());
 
   getIt.registerLazySingleton<LibraryIndexService>(() {
     final index = LibraryIndexService();

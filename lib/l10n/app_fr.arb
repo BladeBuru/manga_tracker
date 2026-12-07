@@ -3271,5 +3271,217 @@
   "carouselNext": "Titres suivants",
   "@carouselNext": {
     "description": "Infobulle de la flèche droite d'un carrousel de l'accueil (grand écran)"
+  },
+  "statsHistorySeeAll": "Voir tout l’historique",
+  "@statsHistorySeeAll": {
+    "description": "Bouton « Voir plus » de la section Dernières lectures"
+  },
+  "readingHistoryTitle": "Historique de lecture",
+  "@readingHistoryTitle": {
+    "description": "Titre de la page historique de lecture"
+  },
+  "readingHistoryEmptyTitle": "Aucune lecture enregistrée",
+  "@readingHistoryEmptyTitle": {
+    "description": "Historique vide : titre"
+  },
+  "readingHistoryEmptySubtitle": "Les chapitres que vous terminez apparaîtront ici, jour par jour.",
+  "@readingHistoryEmptySubtitle": {
+    "description": "Historique vide : explication"
+  },
+  "readingHistoryLoadError": "Impossible de charger l’historique.",
+  "@readingHistoryLoadError": {
+    "description": "Échec du premier chargement de l'historique"
+  },
+  "readingHistoryLoadMoreError": "Impossible de charger la suite.",
+  "@readingHistoryLoadMoreError": {
+    "description": "Échec du chargement de la page suivante"
+  },
+  "statsKeyFiguresTitle": "En un coup d’œil",
+  "@statsKeyFiguresTitle": {
+    "description": "Section chiffres clés des statistiques"
+  },
+  "statsLast7Days": "7 derniers jours",
+  "@statsLast7Days": {
+    "description": "Carte : chapitres sur 7 jours"
+  },
+  "statsThisMonth": "Ce mois-ci",
+  "@statsThisMonth": {
+    "description": "Carte : chapitres ce mois-ci"
+  },
+  "statsPreviousMonthCompare": "{count} le mois dernier",
+  "@statsPreviousMonthCompare": {
+    "description": "Sous-titre : chapitres du mois précédent",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsCurrentStreak": "Série en cours",
+  "@statsCurrentStreak": {
+    "description": "Carte : série de jours consécutifs en cours"
+  },
+  "statsLongestStreak": "Record : {count} j",
+  "@statsLongestStreak": {
+    "description": "Sous-titre : record de jours consécutifs",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDaysCount": "{count, plural, =0{0 jour} =1{1 jour} other{{count} jours}}",
+  "@statsDaysCount": {
+    "description": "Nombre de jours avec pluralisation",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsActiveDays": "Jours actifs (30 j)",
+  "@statsActiveDays": {
+    "description": "Carte : jours actifs sur 30 jours"
+  },
+  "statsAveragePerDay": "{value} chap. par jour actif",
+  "@statsAveragePerDay": {
+    "description": "Sous-titre : moyenne de chapitres par jour actif",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMonthlyTitle": "Activité sur 12 mois",
+  "@statsMonthlyTitle": {
+    "description": "Section graphique mensuel"
+  },
+  "statsWeekdayTitle": "Vos jours de lecture",
+  "@statsWeekdayTitle": {
+    "description": "Section répartition par jour de semaine"
+  },
+  "statsTopSeriesTitle": "Séries les plus lues",
+  "@statsTopSeriesTitle": {
+    "description": "Section séries les plus lues"
+  },
+  "releaseCalendarTitle": "Calendrier des sorties",
+  "@releaseCalendarTitle": {
+    "description": "Titre de la page calendrier des sorties"
+  },
+  "releaseCalendarEstimated": "Estimé",
+  "@releaseCalendarEstimated": {
+    "description": "Étiquette : date estimée, pas officielle"
+  },
+  "releaseCalendarConfidenceHigh": "Confiance élevée",
+  "@releaseCalendarConfidenceHigh": {
+    "description": "Niveau de confiance élevé"
+  },
+  "releaseCalendarConfidenceMedium": "Confiance moyenne",
+  "@releaseCalendarConfidenceMedium": {
+    "description": "Niveau de confiance moyen"
+  },
+  "releaseCalendarConfidenceLow": "Confiance faible",
+  "@releaseCalendarConfidenceLow": {
+    "description": "Niveau de confiance faible"
+  },
+  "releaseCalendarNextChapter": "Chapitre {chapter} attendu",
+  "@releaseCalendarNextChapter": {
+    "description": "Chapitre attendu",
+    "placeholders": {
+      "chapter": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseCalendarRhythmWeekday": "Rythme : le {weekday}",
+  "@releaseCalendarRhythmWeekday": {
+    "description": "Rythme calé sur un jour (nom du jour fourni)",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseCalendarRhythmEvery": "{days, plural, =1{Tous les jours} other{Tous les {days} jours}}",
+  "@releaseCalendarRhythmEvery": {
+    "description": "Rythme en jours",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "releaseCalendarLate": "En retard sur son rythme",
+  "@releaseCalendarLate": {
+    "description": "La sortie attendue n'est pas arrivée à la date prévue"
+  },
+  "releaseCalendarTomorrow": "Demain",
+  "@releaseCalendarTomorrow": {
+    "description": "Libellé du jour suivant"
+  },
+  "releaseCalendarEmptyTitle": "Aucune sortie estimée",
+  "@releaseCalendarEmptyTitle": {
+    "description": "Calendrier vide : titre"
+  },
+  "releaseCalendarEmptySubtitle": "Aucune série de votre bibliothèque n’a un rythme assez régulier pour les prochains jours.",
+  "@releaseCalendarEmptySubtitle": {
+    "description": "Calendrier vide : explication"
+  },
+  "releaseCalendarDisclaimer": "Dates estimées d’après les sorties passées : une pause ou un retard peut les décaler.",
+  "@releaseCalendarDisclaimer": {
+    "description": "Avertissement : dates estimées"
+  },
+  "releaseCalendarNotPredictedTitle": "Sans estimation",
+  "@releaseCalendarNotPredictedTitle": {
+    "description": "Section : séries sans estimation"
+  },
+  "releaseCalendarBeyond": "Plus tard : {count}",
+  "@releaseCalendarBeyond": {
+    "description": "Compteur : estimées après l'horizon",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "releaseCalendarIrregular": "Rythme irrégulier : {count}",
+  "@releaseCalendarIrregular": {
+    "description": "Compteur : rythme irrégulier",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "releaseCalendarHiatus": "En pause : {count}",
+  "@releaseCalendarHiatus": {
+    "description": "Compteur : séries en pause",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "releaseCalendarInsufficient": "Pas assez de sorties connues : {count}",
+  "@releaseCalendarInsufficient": {
+    "description": "Compteur : pas assez de sorties connues",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "releaseCalendarCompleted": "Terminées : {count}",
+  "@releaseCalendarCompleted": {
+    "description": "Compteur : séries terminées",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "releaseCalendarLoadError": "Impossible de charger le calendrier.",
+  "@releaseCalendarLoadError": {
+    "description": "Échec du chargement du calendrier"
   }
 }
