@@ -1,8 +1,25 @@
 {
-  "latestVersion": "0.19.0",
-  "apkUrl": "https://github.com/BladeBuru/manga_tracker/releases/download/v0.19.0/MangaTracker.apk",
+  "latestVersion": "0.20.0",
+  "apkUrl": "https://github.com/BladeBuru/manga_tracker/releases/download/v0.20.0/MangaTracker.apk",
   "inherit": true,
   "changelog": [
+    {
+      "version": "0.20.0",
+      "notes": [
+        "✨ Nouveautés",
+        "- La fiche d'une série montre où vous en êtes : « Chap. 120 / 150 » et le prochain chapitre à lire.",
+        "- Vous pouvez parcourir tout votre historique de lecture avec « Voir tout l'historique ».",
+        "- Vos statistiques s'enrichissent : activité récente, série de jours de lecture, mois par mois et séries les plus lues.",
+        "- Un calendrier estime la date des prochaines sorties de vos séries.",
+        "⚡ Améliorations",
+        "- Nouveau design plus lisible des cartes, des listes et de la navigation, adapté aux tablettes et aux petits téléphones.",
+        "- L'app s'ouvre même sans connexion ou avec un réseau très faible, et affiche aussitôt vos données enregistrées.",
+        "- La liste des chapitres s'ouvre directement sur la partie que vous êtes en train de lire.",
+        "🐛 Corrections",
+        "- « Lire en ligne » reprend bien au dernier chapitre lu, sans rafraîchir la page.",
+        "- Le retour en arrière fonctionne partout et vous ramène à l'endroit où vous étiez."
+      ]
+    },
     {
       "version": "0.19.0",
       "notes": [
