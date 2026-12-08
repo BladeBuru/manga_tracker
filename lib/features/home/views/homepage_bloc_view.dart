@@ -110,6 +110,7 @@ class _HomePageBlocViewState extends State<HomePageBlocView> {
       onRefresh: _refresh,
       child: AppContentWidth(
         child: CustomScrollView(
+          key: const PageStorageKey<String>('home-feed'),
           slivers: [
             SliverPadding(
               // Sous la barre d'état (encoche comprise), puis l'espacement

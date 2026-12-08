@@ -1,75 +1,81 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:html/parser.dart';
-import 'package:mangatracker/core/components/cover_badge.dart';
 import 'package:mangatracker/core/components/hover_feedback.dart';
-import 'package:mangatracker/core/components/refreshable_manga_image.dart';
-import 'package:mangatracker/core/router/app_router.dart';
-import 'package:mangatracker/core/theme/app_radius.dart';
-import 'package:mangatracker/features/download/services/download_manager_service.dart';
-import 'package:mangatracker/features/manga/widgets/manga_card_progress.dart';
-import 'package:mangatracker/l10n/app_localizations.dart';
+import 'package:mangatracker/core/theme/app_spacing.dart';
+import 'package:mangatracker/features/manga/widgets/manga_card_cover.dart';
+import 'package:mangatracker/features/manga/widgets/manga_card_meta.dart';
+import 'package:mangatracker/features/manga/widgets/manga_card_open.dart';
 
+/// Carte d'un titre : jaquette + titre + ligne d'informations.
+///
+/// Refonte « aniverse » (2026-12) : jaquette au ratio 2:3 aux coins
+/// `AppRadius.cover`, sans ombre ; titre dans la police du thème
+/// (`titleSmall`, il n'est plus réécrit en 12-14 px à la main) ; une seule
+/// ligne d'informations discrète ; la progression de la bibliothèque est
+/// posée en bas de jaquette. Survol (souris) : la jaquette zoome ; appui
+/// (doigt) : la carte s'enfonce légèrement.
 class MangaCard extends StatelessWidget {
   final String mangaTitle;
   final String muId;
+
+  /// Historiquement nommé « auteur » : porte l'**année** de parution.
   final String mangaAuthor;
   final String? mediumImgPath;
   final String? rating;
   final num? lastChapter;
   final num? readChapter;
-  final bool showDownloadedOnly; // Nouveau paramètre
+  final bool showDownloadedOnly;
 
-  /// Mode "compact bibliothèque" V1 (Phase mai 2026).
-  /// Quand `true` :
-  ///   - Progression `read/total` affichée en **overlay blanc sur le bottom
-  ///     de la cover** (au lieu d'une pill séparée sous la card)
-  ///   - **Pas d'année, pas de note d'étoile** → carte plus compacte, focus
-  ///     sur la cover + le progrès. Source : `screen-library.jsx` (VariantAGrid)
-  /// Default `false` → comportement inchangé pour Home / Recos / Détail.
+  /// Mode « compact bibliothèque » : progression `lus / total` posée en bas
+  /// de la jaquette, pas d'année ni de note — focus sur la jaquette et le
+  /// titre. `false` (défaut) pour l'accueil, les recos, le détail.
   final bool compactLibrary;
 
-  /// Geste d'appui long optionnel (rejet « pas intereste / deja vu » sur les
-  /// ecrans de recommandations). `null` partout ailleurs : la bibliotheque,
-  /// la home et le profil ami gardent le comportement d'origine.
+  /// Geste d'appui long optionnel (rejet « pas intéressé / déjà vu » sur les
+  /// écrans de recommandations). `null` partout ailleurs.
   final VoidCallback? onLongPress;
 
-  /// Pastille optionnelle posee en haut a gauche de la cover (type d'oeuvre
-  /// sur l'accueil catalogue, 2026-09-05). `null` partout ailleurs.
+  /// Pastille posée en haut à gauche de la jaquette (type d'œuvre).
   final String? badgeLabel;
 
-  /// Le titre est deja dans la bibliotheque de l'utilisateur (2026-09-09).
-  ///
-  /// Pose une pastille-icone en haut a **droite** de la cover, pour ne pas
-  /// entrer en collision avec [badgeLabel] qui occupe le haut gauche.
-  /// L'information n'est pas portee par la seule couleur : icone signifiante
-  /// + annonce d'accessibilite traduite (`libraryOwnedBadge`).
+  /// Le titre est déjà dans la bibliothèque : pastille-icône en haut à
+  /// **droite** (jamais en collision avec [badgeLabel]). L'information n'est
+  /// pas portée par la seule couleur : icône + annonce traduite.
   final bool inLibrary;
 
-  /// Hauteur de la cover. [defaultCoverHeight] par defaut (carte de 120 de
-  /// large) ; les grilles la derivent de la largeur de colonne
-  /// ([coverHeightFor]) pour garder le ratio 3:4 quelle que soit la largeur.
+  /// Hauteur de la jaquette. [defaultCoverHeight] par défaut (carte de 120
+  /// de large) ; les grilles la dérivent de la largeur de colonne
+  /// ([coverHeightFor]) pour garder le ratio quelle que soit la largeur.
   final double coverHeight;
 
-  /// Hauteur de cover historique : carte de 120 de large au ratio 3:4.
-  static const double defaultCoverHeight = 160;
+  /// Ratio hauteur / largeur des jaquettes (2:3, celui des couvertures de
+  /// manga et d'aniverse ; c'était 3:4 avant la refonte, qui rognait le
+  /// haut et le bas des couvertures).
+  static const double coverAspect = 3 / 2;
 
-  /// Bloc texte sous la cover a la taille de texte 1 : titre sur deux
-  /// lignes + ligne annee / note.
+  /// Hauteur de jaquette d'une carte de 120 de large.
+  static const double defaultCoverHeight = 180;
+
+  /// Bloc texte sous la jaquette à la taille de texte 1 : écart (8) + titre
+  /// sur deux lignes (2 × 14 × 1,25 = 35) + écart (4) + ligne
+  /// d'informations (11 × 1,3 ≈ 14,3) = 61,3.
   static const double textBlockHeight = 62;
 
-  /// Bloc texte en mode [compactLibrary] a la taille de texte 1 : barre de
-  /// progression + titre sur deux lignes, sans annee ni note.
-  static const double compactTextBlockHeight = 42;
+  /// Bloc texte en mode [compactLibrary] : écart (8) + titre sur deux
+  /// lignes (35) — la progression est sur la jaquette.
+  static const double compactTextBlockHeight = 44;
 
-  /// Plus petite police du bloc texte (ligne annee / note).
-  static const double _smallestFontSize = 10;
+  /// Plus petite police du bloc texte (ligne d'informations, `labelSmall`).
+  static const double _smallestFontSize = 11;
 
-  /// Cover au ratio 3:4 pour une carte de largeur [width].
+  /// Interligne du titre de carte.
+  static const double _titleHeight = 1.25;
+
+  /// Jaquette au ratio 2:3 pour une carte de largeur [width].
   static double coverHeightFor(double width) =>
-      (math.max(0.0, width) * 4 / 3).roundToDouble();
+      (math.max(0.0, width) * coverAspect).roundToDouble();
 
   /// Largeur d'une colonne d'une grille de [columns] colonnes.
   static double gridCellWidth(
@@ -78,13 +84,13 @@ class MangaCard extends StatelessWidget {
     required double spacing,
   }) => math.max(0.0, (contentWidth - spacing * (columns - 1)) / columns);
 
-  /// Bloc texte sous la cover, agrandi avec la taille de texte choisie par
-  /// l'utilisateur : sans ca, a 130 % la deuxieme ligne du titre recouvre la
-  /// ligne annee / note, ou deborde sur la rangee suivante d'une grille.
+  /// Bloc texte agrandi avec la taille de texte de l'utilisateur : sans ça,
+  /// à 130 % la deuxième ligne du titre recouvre la ligne d'informations,
+  /// ou déborde sur la rangée suivante d'une grille.
   ///
-  /// Le facteur est mesure sur la plus petite police du bloc et non sur sa
-  /// hauteur totale : la mise a l'echelle non lineaire (Android 14+)
-  /// agrandit davantage les petites polices, `scale(62)` sous-estimerait.
+  /// Le facteur est mesuré sur la plus petite police du bloc : la mise à
+  /// l'échelle non linéaire (Android 14+) agrandit davantage les petites
+  /// polices, `scale(62)` sous-estimerait.
   static double textBlockHeightFor(
     TextScaler textScaler, {
     bool compactLibrary = false,
@@ -103,7 +109,7 @@ class MangaCard extends StatelessWidget {
     this.rating,
     this.lastChapter,
     this.readChapter,
-    this.showDownloadedOnly = false, // Par défaut false
+    this.showDownloadedOnly = false,
     this.compactLibrary = false,
     this.onLongPress,
     this.badgeLabel,
@@ -111,283 +117,99 @@ class MangaCard extends StatelessWidget {
     this.coverHeight = defaultCoverHeight,
   });
 
-  /// `true` si on a une vraie année (≠ "0" ni "0.0" ni vide) à afficher.
-  bool _hasValidYear() {
+  /// Année exploitable (≠ "0", "0.0", vide) — l'API renvoie 0 pour les
+  /// titres pas encore détaillés.
+  String? get _year {
     final y = mangaAuthor.trim();
-    return y.isNotEmpty && y != '0' && y != '0.0' && y != 'null';
+    return y.isEmpty || y == '0' || y == '0.0' || y == 'null' ? null : y;
   }
 
-  /// `true` si rating est exploitable (≠ N/A, ≠ 0).
-  bool _hasValidRating() {
+  /// Note exploitable (≠ N/A, ≠ 0).
+  String? get _rating {
     final r = rating;
-    if (r == null || r.isEmpty) return false;
-    return r != 'N/A' && r != '0' && r != '0.0';
+    if (r == null || r.isEmpty || r == 'N/A' || r == '0' || r == '0.0') {
+      return null;
+    }
+    return r;
   }
-
-  /// Au moins une des 2 infos doit exister pour rendre la row meta.
-  bool _hasYearOrRating() => _hasValidYear() || _hasValidRating();
-
-  /// « 140 chapitres », traduit et accordé (était codé en dur en français).
-  static String _chapters(BuildContext context, num count) =>
-      AppLocalizations.of(context)?.chaptersCount(count) ??
-      '$count chapitres';
 
   @override
   Widget build(BuildContext context) {
-    // Souris : curseur « main » + couverture qui zoome (rien au doigt).
-    return HoverFeedback(child: _buildTappable(context));
+    // Souris : curseur « main » + jaquette qui zoome. Doigt : enfoncement.
+    return HoverFeedback(
+      child: PressScale(
+        child: GestureDetector(
+          onLongPress: onLongPress,
+          onTap:
+              () => openMangaCard(
+                context,
+                muId: muId,
+                mangaTitle: mangaTitle,
+                mediumImgPath: mediumImgPath,
+                readChapter: readChapter,
+                showDownloadedOnly: showDownloadedOnly,
+              ),
+          child: _content(context),
+        ),
+      ),
+    );
   }
 
-  Widget _buildTappable(BuildContext context) {
-    return GestureDetector(
-      onLongPress: onLongPress,
-      onTap: () async {
-        // Vérifier s'il y a des chapitres téléchargés ET si le filtre est activé
-        if (showDownloadedOnly) {
-          final downloadManager = DownloadManagerService();
-          final downloadedChapters = await downloadManager
-              .getDownloadedChapters(int.parse(muId));
-
-          if (downloadedChapters.isNotEmpty && context.mounted) {
-            // Trier les chapitres téléchargés par numéro
-            final sortedChapters =
-                downloadedChapters.toList()
-                  ..sort((a, b) => a.chapterNumber.compareTo(b.chapterNumber));
-
-            // Déterminer le chapitre à ouvrir : priorité au prochain chapitre non lu ou reprise de lecture
-            int targetChapterNumber;
-            if (readChapter != null && readChapter! > 0) {
-              final lastReadChapterNum = readChapter!.toInt();
-
-              // Vérifier d'abord si le dernier chapitre lu est téléchargé et a une position de scroll sauvegardée
-              final lastReadChapter =
-                  sortedChapters
-                      .where(
-                        (ch) =>
-                            ch.chapterNumber == lastReadChapterNum &&
-                            ch.scrollPosition != null &&
-                            ch.scrollPosition! > 0,
-                      )
-                      .firstOrNull;
-
-              if (lastReadChapter != null) {
-                // Reprendre la lecture du dernier chapitre lu là où on s'est arrêté
-                targetChapterNumber = lastReadChapterNum;
-              } else {
-                // Chercher le prochain chapitre non lu (dernier lu + 1)
-                final nextChapter = lastReadChapterNum + 1;
-                final nextChapterDownloaded =
-                    sortedChapters
-                        .where((ch) => ch.chapterNumber == nextChapter)
-                        .firstOrNull;
-
-                if (nextChapterDownloaded != null) {
-                  // Le prochain chapitre est téléchargé, l'utiliser
-                  targetChapterNumber = nextChapter;
-                } else {
-                  // Sinon, chercher le chapitre téléchargé le plus proche après le dernier lu
-                  final nextAvailable =
-                      sortedChapters
-                          .where((ch) => ch.chapterNumber > lastReadChapterNum)
-                          .firstOrNull;
-                  targetChapterNumber =
-                      nextAvailable?.chapterNumber ??
-                      sortedChapters.first.chapterNumber;
-                }
-              }
-            } else {
-              // Aucun chapitre lu, ouvrir le premier téléchargé
-              targetChapterNumber = sortedChapters.first.chapterNumber;
-            }
-
-            // En mode téléchargé uniquement, utiliser directement le titre fourni
-            // pour éviter toute requête réseau qui pourrait ralentir ou échouer
-            if (context.mounted) {
-              await context.push(
-                '/manga/$muId/read-offline?chapter=$targetChapterNumber',
-                extra: OfflineReaderExtras(mangaTitle: mangaTitle),
-              );
-              return;
-            }
-          }
-        }
-
-        // Sinon, aller sur le détail normal
-        if (!context.mounted) return;
-        context.push(
-          '/manga/$muId',
-          extra: MangaDetailExtras(title: mangaTitle, coverPath: mediumImgPath),
+  Widget _content(BuildContext context) {
+    final showProgress = compactLibrary && lastChapter != null;
+    final showMeta =
+        !compactLibrary &&
+        MangaCardMeta.hasContent(
+          year: _year,
+          rating: _rating,
+          lastChapter: lastChapter,
         );
-      },
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // ── Cover (avec overlay progress si compactLibrary) ───
-            Container(
-              height: coverHeight,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                borderRadius: AppRadius.circularXl,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.2),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MangaCardCover(
+            muId: muId,
+            mediumImgPath: mediumImgPath,
+            height: coverHeight,
+            badgeLabel: badgeLabel,
+            inLibrary: inLibrary,
+            progressRead: showProgress ? readChapter : null,
+            progressTotal: showProgress ? lastChapter : null,
+          ),
+          const SizedBox(height: AppSpacing.s),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Flexible(
+                    child: Text(
+                      parseFragment(mangaTitle).text!,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleSmall?.copyWith(height: _titleHeight),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
+                    ),
                   ),
+                  if (showMeta) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    MangaCardMeta(
+                      year: _year,
+                      rating: _rating,
+                      readChapter: readChapter,
+                      lastChapter: lastChapter,
+                    ),
+                  ],
                 ],
               ),
-              child: ClipRRect(
-                borderRadius: AppRadius.circularXl,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // useProxy: true (hotfix-v0-10-1 US-2) — l'URL MU brute
-                    // est bloquée par CORS sur le web ; le proxy gère les
-                    // deux plateformes (302 mobile, stream web).
-                    HoverZoom(
-                      child: RefreshableMangaImage(
-                        muId: muId,
-                        originalUrl: mediumImgPath,
-                        width: double.infinity,
-                        height: coverHeight,
-                        useProxy: true,
-                      ),
-                    ),
-                    if (compactLibrary && lastChapter != null)
-                      MangaCardProgressOverlay(
-                        readChapter: readChapter,
-                        lastChapter: lastChapter!,
-                      ),
-                    if (badgeLabel != null) CoverBadge(label: badgeLabel!),
-                    // Haut DROIT : jamais superpose a la pastille de type.
-                    if (inLibrary)
-                      CoverBadge.icon(
-                        icon: Icons.bookmark_added_outlined,
-                        semanticsLabel:
-                            AppLocalizations.of(context)!.libraryOwnedBadge,
-                      ),
-                  ],
-                ),
-              ),
             ),
-            // **Fix 2026-05-19** : barre de progression V1 sous la cover en mode
-            // compactLibrary (en plus de l'overlay texte sur la cover). Visuel
-            // satisfaisant pour voir la progression d'un coup d'œil.
-            if (compactLibrary && lastChapter != null && lastChapter! > 0) ...[
-              const SizedBox(height: 4),
-              MangaCardProgressBar(read: readChapter ?? 0, total: lastChapter!),
-            ],
-            // **Fix 2026-05-19** : titre rapproché de la cover en mode compact
-            // (gap 3 au lieu de 5-6) puisqu'on a viré l'année + rating.
-            SizedBox(
-              height: compactLibrary ? 3 : (lastChapter != null ? 5 : 6),
-            ),
-            // ── Titre ───
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    parseFragment(mangaTitle).text!,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontSize: lastChapter != null ? 12 : 14,
-                      height: 1.2,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 2,
-                  ),
-                ),
-              ),
-            ),
-            // ── Sous le titre : pill chapitre (mode home/recos seulement) ───
-            if (lastChapter != null && !compactLibrary) ...[
-              const SizedBox(height: 3),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: AppRadius.circularSm,
-                    color:
-                        Theme.of(context).colorScheme.surfaceContainerHighest,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 5,
-                      vertical: 2,
-                    ),
-                    child: Text(
-                      readChapter != null
-                          ? '$readChapter / ${_chapters(context, lastChapter ?? 0)}'
-                          : _chapters(context, lastChapter ?? 0),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Colors.orange,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 9,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-            // ── Année + rating (mode home/recos seulement) ───
-            // **Fix 2026-05-19** : skip toute la row si année="0"/"" ET rating
-            // absent — l'API renvoie 0/null pour les stubs (manga pas encore
-            // détaillé). Avant on affichait "0" tout seul, parasite visuel.
-            if (!compactLibrary && _hasYearOrRating()) ...[
-              SizedBox(height: lastChapter != null ? 3 : 4),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    if (_hasValidYear())
-                      Expanded(
-                        child: Text(
-                          mangaAuthor,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodySmall?.copyWith(
-                            fontSize: lastChapter != null ? 9 : 10,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                        ),
-                      )
-                    else
-                      const Spacer(),
-                    if (rating != null &&
-                        rating!.isNotEmpty &&
-                        rating != 'N/A' &&
-                        rating != '0' &&
-                        rating != '0.0') ...[
-                      const SizedBox(width: 4),
-                      Icon(
-                        Icons.star,
-                        color: Theme.of(context).colorScheme.primary,
-                        size: lastChapter != null ? 10 : 11,
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        rating!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontSize: lastChapter != null ? 9 : 10,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

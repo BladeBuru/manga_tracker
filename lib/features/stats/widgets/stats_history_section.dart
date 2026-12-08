@@ -46,16 +46,39 @@ class StatsHistorySection extends StatelessWidget {
         else
           for (int i = 0; i < entries.length; i++) ...[
             _HistoryRow(entry: entries[i]),
-            if (i < entries.length - 1)
-              Padding(
-                padding: const EdgeInsets.only(left: 16),
-                child: Container(
-                  height: 1,
-                  color: AppColors.dsHairline(brightness),
-                ),
+            Padding(
+              padding: const EdgeInsets.only(left: 16),
+              child: Container(
+                height: 1,
+                color: AppColors.dsHairline(brightness),
               ),
+            ),
           ],
+        // Historique complet, paginé (2026-12) — page `/stats/history`.
+        if (entries.isNotEmpty) const _SeeAllButton(),
       ],
+    );
+  }
+}
+
+/// « Voir tout l'historique » : ouvre la page paginée, groupée par jour.
+class _SeeAllButton extends StatelessWidget {
+  const _SeeAllButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        onPressed: () => context.push('/stats/history'),
+        icon: const Icon(Icons.history_outlined, size: 18),
+        label: Text(
+          l10n.statsHistorySeeAll,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
     );
   }
 }

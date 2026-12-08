@@ -79,7 +79,6 @@ class StatsHeroCard extends StatelessWidget {
                 Text(
                   formattedDate,
                   style: TextStyle(
-                    fontFamily: 'JetBrainsMono',
                     fontFeatures: const [FontFeature.tabularFigures()],
                     fontSize: 11.5,
                     color: AppColors.dsText2(brightness),

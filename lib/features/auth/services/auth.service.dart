@@ -101,8 +101,13 @@ class AuthService {
 
   Future attemptLogIn(String emailAddress, String password) async {
     var url = buildApiUri('/auth/login');
-    var res = await http.post(url,
-        body: <String, String>{'email': emailAddress, 'password': password});
+    // Délai borné : la reconnexion biométrique du démarrage passe par ici,
+    // une connexion très lente ne doit pas laisser l'écran de chargement
+    // sans fin (`TimeoutException` → classée panne réseau).
+    var res = await http
+        .post(url,
+            body: <String, String>{'email': emailAddress, 'password': password})
+        .timeout(const Duration(seconds: 15));
 
     switch (res.statusCode) {
       case HttpStatus.created:

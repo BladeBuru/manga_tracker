@@ -39,12 +39,14 @@ class LibraryGridView extends StatelessWidget {
     }
 
     // Responsive (audit 2026-06-12) : 3 colonnes était hardcodé → cards
-    // gigantesques sur desktop. Colonnes standard AppBreakpoints (3/4/5/6).
+    // gigantesques sur desktop. Colonnes AppBreakpoints (2 a 8 selon la largeur).
     return LayoutBuilder(
       builder: (context, constraints) {
         final bp = AppBreakpoints.of(constraints.maxWidth);
         final sections = grouped.entries.toList(growable: false);
         return ListView.builder(
+          // Position conservée si la grille est recréée (retour d'une fiche).
+          key: const PageStorageKey<String>('library-grid'),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.m,
             vertical: AppSpacing.s,
@@ -81,7 +83,7 @@ class LibraryGridView extends StatelessWidget {
   }
 }
 
-/// Grille d'une section : cover 3:4 derivee de la largeur de colonne et
+/// Grille d'une section : cover 2:3 derivee de la largeur de colonne et
 /// cellule calee sur la carte (bloc texte qui suit la taille de texte).
 /// L'ancien ratio fixe (0.52) donnait, sur un ecran de 320, une cellule
 /// d'environ 147 px pour une cover de 160 : les titres debordaient sur la

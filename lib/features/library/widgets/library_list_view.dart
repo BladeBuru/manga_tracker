@@ -50,6 +50,8 @@ class LibraryListView extends StatelessWidget {
     // les images de couverture, dont le rechargement faisait « clignoter »
     // toute la page).
     return ListView.builder(
+      // Position conservée si la liste est recréée (retour d'une fiche).
+      key: const PageStorageKey<String>('library-list'),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.m,
         vertical: AppSpacing.s,

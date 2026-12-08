@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mangatracker/core/components/app_empty_state.dart';
 import 'package:mangatracker/core/components/offline_banner.dart';
 import 'package:mangatracker/core/components/session_rejected_banner.dart';
+import 'package:mangatracker/core/router/navigation_helpers.dart';
 import 'package:mangatracker/core/theme/app_spacing.dart';
 import 'package:mangatracker/features/notifications/dto/app_notification.dto.dart';
 import 'package:mangatracker/features/notifications/helpers/notification_grouping.dart';
@@ -90,7 +90,7 @@ class _NotificationsListState extends State<NotificationsList> {
     final entries = NotificationGrouping.flatten(widget.items, DateTime.now());
     final banners = <Widget>[
       if (widget.requiresReauth)
-        SessionRejectedBanner(onReconnect: () => context.push('/login'))
+        SessionRejectedBanner(onReconnect: () => goToLogin(context))
       else if (widget.isOffline)
         const OfflineBanner(),
     ];
@@ -101,6 +101,7 @@ class _NotificationsListState extends State<NotificationsList> {
     return RefreshIndicator(
       onRefresh: widget.onRefresh,
       child: ListView.builder(
+        key: const PageStorageKey<String>('notifications'),
         controller: _controller,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(

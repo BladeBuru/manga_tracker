@@ -57,6 +57,13 @@ class DetailBloc extends Bloc<DetailEvent, DetailState> {
   /// l'enregistrement de « 124 » (cf. [_keepNewerProgress]).
   int _progressWrites = 0;
 
+  /// Dernier chapitre TERMINÉ annoncé par le lecteur pendant la vie de cette
+  /// fiche : plancher de « chapitres lus » tant qu'un chargement (réseau en
+  /// retard, cache hors ligne) ne l'a pas rattrapé. Effacé par toute action
+  /// explicite qui peut faire reculer la progression (tap, retrait, autre
+  /// écran). Cf. [_withReaderFloor].
+  int? _readerFloor;
+
   /// Numéro du dernier échec signalé ([DetailActionFailed.attempt]).
   int _failureAttempt = 0;
 
@@ -71,6 +78,7 @@ class DetailBloc extends Bloc<DetailEvent, DetailState> {
         super(const DetailInitial()) {
     on<LoadMangaDetail>(_onLoadMangaDetail);
     on<RefreshMangaDetail>(_onRefreshMangaDetail);
+    on<ReaderProgressReported>(_onReaderProgressReported);
     on<AddToLibrary>(_onAddToLibrary);
     on<RemoveFromLibrary>(_onRemoveFromLibrary);
     on<UpdateReadingStatus>(_onUpdateReadingStatus);
@@ -125,7 +133,11 @@ class DetailBloc extends Bloc<DetailEvent, DetailState> {
     MangaDetailDto? enrichedCachedDetail;
 
     if (cachedDetail != null) {
-      enrichedCachedDetail = await _enrichWithLibraryInfo(event.muId, cachedDetail);
+      // Cache seul : l'affichage immédiat n'attend pas `/library/all` (sur
+      // une connexion lente, la fiche en cache restait invisible).
+      enrichedCachedDetail = await _enrichWithLibraryInfo(
+          event.muId, cachedDetail,
+          cacheOnly: true);
       final pendingCached = await _getPendingActionsCount();
       // Si l'appareil se sait déjà hors ligne, le bandeau doit apparaître
       // TOUT DE SUITE — pas seulement après l'échec de la requête. C'est ce
@@ -219,9 +231,12 @@ class DetailBloc extends Bloc<DetailEvent, DetailState> {
     }
   }
 
-  Future<MangaDetailDto> _enrichWithLibraryInfo(int muId, MangaDetailDto mangaDetail) async {
+  Future<MangaDetailDto> _enrichWithLibraryInfo(int muId, MangaDetailDto mangaDetail,
+      {bool cacheOnly = false}) async {
     try {
-      final entry = await _libraryService.getLibraryEntry(muId);
+      final entry = cacheOnly
+          ? await _libraryService.getCachedLibraryEntry(muId)
+          : await _libraryService.getLibraryEntry(muId);
 
       if (entry != null && entry.readingStatus != null) {
         final readChaptersCount = entry.readChapters ?? -1;
@@ -378,6 +393,7 @@ class DetailBloc extends Bloc<DetailEvent, DetailState> {
     if (state is! DetailLoaded) return;
     
     final currentState = state as DetailLoaded;
+    _readerFloor = null;
     
     // Vérifier si on est offline
     final isOffline = !_connectivityService.isConnected;

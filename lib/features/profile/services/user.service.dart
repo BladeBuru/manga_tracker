@@ -38,37 +38,22 @@ class UserService {
   /// sinon on continue à servir un cache potentiellement obsolète pendant
   /// 7 jours et le badge « Vérifiez votre email » reste affiché).
   Future<UserInformationDto> getUserInformation({bool forceRefresh = false}) async {
-    if (forceRefresh) {
-      // Invalide le cache + ses metadata avant de rappeler le réseau, sinon
-      // un fetch raté retomberait sur l'ancien cache.
-      await invalidateUserInfoCache();
-    }
+    // forceRefresh : réseau seulement, sans effacer le cache AVANT l'appel
+    // (2026-12-07). Hors ligne, l'effacement préalable détruisait les infos
+    // en cache ; un échec remonte désormais à l'appelant, qui garde la
+    // valeur qu'il avait, et le cache n'est remplacé qu'en cas de succès.
+    if (forceRefresh) return _fetchAndCacheUserInformation();
 
-    // Essayer d'abord depuis le cache (sauf en forceRefresh)
-    final cachedInfo = forceRefresh
-        ? null
-        : await _cacheService.getCachedUserInformation();
+    final cachedInfo = await _cacheService.getCachedUserInformation();
     if (cachedInfo != null) {
-      // Vérifier si le cache est expiré (plus de 7 jours pour les infos utilisateur)
-      final isExpired = await _cacheService.isCacheExpiredFor('user_info', maxHours: 7 * 24);
-      if (!isExpired) {
-        // Essayer de charger depuis le réseau en arrière-plan pour mettre à jour le cache
-        _refreshUserInformationFromNetwork();
-        return cachedInfo;
-      }
+      // Cache servi TOUT DE SUITE, même au-delà de 7 jours, et rafraîchi en
+      // arrière-plan. Avant, un cache expiré attendait le réseau : sur une
+      // connexion lente, le profil restait en chargement.
+      _refreshUserInformationFromNetwork();
+      return cachedInfo;
     }
 
-    // Charger depuis le réseau
-    try {
-      return await _fetchAndCacheUserInformation();
-    } catch (e) {
-      // Si erreur réseau et qu'on a un cache (même expiré), l'utiliser
-      if (cachedInfo != null) {
-        debugPrint('Erreur réseau, utilisation du cache utilisateur: $e');
-        return cachedInfo;
-      }
-      rethrow;
-    }
+    return _fetchAndCacheUserInformation();
   }
 
   /// Met à jour les informations utilisateur depuis le réseau en arrière-plan

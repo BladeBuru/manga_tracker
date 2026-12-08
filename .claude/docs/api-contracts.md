@@ -146,6 +146,40 @@ la première page est mise en cache 2 h, sinon le titre écarté réapparaît.
 | `PATCH` | `/library/:muId/custom-link` | JWT | `{ customLink }` | — |
 | `PUT` | `/library/reading-position` | JWT | `{ muId, chapter, positionPercent }` | — |
 | `GET` | `/library/:muId/reading-position` | JWT | — | `ReadingPositionDto?` |
+| `GET` | `/library/release-calendar?days=14` | JWT | — | `ReleaseCalendarDto` |
+
+### Calendrier des sorties estimées (API 2026-12)
+
+**Déployer l'API AVANT l'application** (sinon `404` → page en erreur, rien
+d'autre n'est touché). `days` : 1 à 60, défaut 14.
+
+```json
+{
+  "today": "2026-12-07",
+  "horizonDays": 14,
+  "entries": [{
+    "muId": 13933874837, "title": "…", "coverUrl": "…|null",
+    "readingStatus": "reading", "userReadChapters": 130,
+    "nextChapter": 132, "expectedOn": "2026-12-12",
+    "windowStart": "2026-12-11", "windowEnd": "2026-12-13",
+    "confidence": "high|medium|low", "confidenceScore": 0.92,
+    "rhythm": "weekly|fixed_interval", "intervalDays": 7,
+    "weekday": 6, "missedSlots": 0,
+    "lastReleaseOn": "2026-11-28", "lastChapter": 131
+  }],
+  "summary": { "total": 0, "predicted": 0, "beyondHorizon": 0,
+               "insufficientData": 0, "irregular": 0, "hiatus": 0,
+               "completed": 0 }
+}
+```
+
+Les dates sont des **jours** (`YYYY-MM-DD`, UTC côté serveur), lus en date
+locale par `ReleaseCalendarDto.parseDay`. Ce sont des **estimations** déduites
+des sorties passées connues de MangaUpdates (dates de scantrad, pas de dates
+officielles) : l'écran l'affiche (« Estimé », confiance, avertissement).
+`weekday` : jour ISO (1 = lundi). `missedSlots > 0` → « En retard sur son
+rythme ». Page `/release-calendar`, ouverte par l'icône calendrier de la
+barre « Bibliothèque ».
 
 ### Position de lecture (reprise inter-appareils, API PR #83)
 
@@ -194,6 +228,26 @@ manga (la dernière), jamais une file d'actions à rejouer.
 | `PUT` | `/user/name` | JWT | `{ name }` (3-32 car., pas d'email) — **409** si pris | `UserInformationDto` (non utilisé par l'app) |
 | `PUT` | `/user/password` | JWT | `{ currentPassword, newPassword }` | — |
 | `DELETE` | `/user/delete` | JWT | — | — |
+| `GET` | `/user/stats` | JWT | — | `UserStatsDto` |
+| `GET` | `/user/stats/history?limit=30&cursor=` | JWT | — | `ReadingHistoryPageDto` |
+
+### Statistiques et historique complet (API 2026-12)
+
+`GET /user/stats` — champs **ajoutés** (absents d'une ancienne API → valeurs
+vides, `ReadingActivityDto.empty`) : `activity` (`chaptersLast7Days`,
+`chaptersLast30Days`, `chaptersThisMonth`, `chaptersPreviousMonth`,
+`activeDaysLast30`, `currentStreakDays`, `longestStreakDays`,
+`averagePerActiveDay`), `chaptersPerMonth` (`{"YYYY-MM": n}`, 12 mois),
+`chaptersByWeekday` (7 entiers, index 0 = lundi), `topSeries` (5 max :
+`muId`, `title`, `coverUrl`, `chaptersRead`, `lastReadAt`). Seules les
+données de l'utilisateur connecté.
+
+`GET /user/stats/history` — historique complet du journal de lecture, plus
+récent d'abord, pagination par curseur : `limit` 1-100 (défaut 30), `cursor`
+= `nextCursor` de la page précédente. Réponse `{ "items": [{ "id",
+"muId", "mangaTitle", "coverUrl", "chapterNumber", "isBonus", "readAt" }],
+"nextCursor": "123" | null }`. `null` = fin. Page `/stats/history`, ouverte
+par « Voir tout l'historique » sous « Dernières lectures ».
 
 ---
 
@@ -375,6 +429,8 @@ HttpService gère :
 | `GET /users/profile` | `cached_user_info` (TTL 7 jours) |
 | `GET /notifications` (page 1) | `cached_notifications` |
 | `GET /friends` | `cached_friends` (TTL 5 min, repli hors ligne) |
+| `GET /user/stats/history` (page 1 seulement) | `cached_reading_history` |
+| `GET /library/release-calendar` | `cached_release_calendar` |
 
 ---
 

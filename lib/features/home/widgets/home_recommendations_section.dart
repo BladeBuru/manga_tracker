@@ -123,6 +123,8 @@ class _RecommendationsCarouselState extends State<_RecommendationsCarousel> {
         controller: _scroll,
         centerY: metrics.coverHeight / 2,
         child: ListView.builder(
+          // Recréé quand l'accueil se recharge : la position revient.
+          key: const PageStorageKey<String>('home-recommendations'),
           controller: _scroll,
           scrollDirection: Axis.horizontal,
           itemCount: recos.length,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mangatracker/core/components/app_error_state.dart';
+import 'package:mangatracker/core/router/navigation_helpers.dart';
 import 'package:mangatracker/core/router/route_visibility_listener.dart';
 import 'package:mangatracker/core/theme/app_colors.dart';
 import 'package:mangatracker/core/theme/app_spacing.dart';
@@ -139,7 +140,7 @@ class _DetailScaffold extends StatelessWidget with ResponsiveLayoutMixin {
     ReadingGroupProgressUpdated state,
   ) {
     final bloc = context.read<ReadingGroupDetailBloc>();
-    final router = GoRouter.of(context);
+    final reconnect = goToLoginCallback(context);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -152,7 +153,7 @@ class _DetailScaffold extends StatelessWidget with ResponsiveLayoutMixin {
               bloc.add(UpdateMyGroupProgress(state.readChapters));
             }
           },
-          onReconnect: () => router.push('/login'),
+          onReconnect: reconnect,
         ),
       );
   }

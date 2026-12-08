@@ -25,6 +25,18 @@ class RefreshMangaDetail extends DetailEvent {
   const RefreshMangaDetail();
 }
 
+/// Le lecteur vient d'enregistrer [readChapters] comme dernier chapitre
+/// TERMINÉ (écriture déjà faite ou mise en file — rien à renvoyer au
+/// serveur). Émis par la fiche elle-même, à partir de
+/// `ChapterProgressService.changes`.
+class ReaderProgressReported extends DetailEvent {
+  final int readChapters;
+  const ReaderProgressReported(this.readChapters);
+
+  @override
+  List<Object?> get props => [readChapters];
+}
+
 /// Ajouter le manga à la bibliothèque
 class AddToLibrary extends DetailEvent {
   final int muId;

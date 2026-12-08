@@ -1,3 +1,5 @@
+import 'package:mangatracker/features/stats/dto/stats_activity.dto.dart';
+
 /// DTO miroir de `UserStatsDto` côté API (Phase 2).
 ///
 /// Toutes les valeurs sont calculées côté serveur — pas de logique
@@ -38,6 +40,19 @@ class UserStatsDto {
   /// Stats v2 — sessions par semaine (clé = lundi yyyy-MM-dd, 8 semaines).
   final Map<String, int> chaptersPerWeek;
 
+  /// API 2026-12 — indicateurs d'activité (vide sur une ancienne API).
+  final ReadingActivityDto activity;
+
+  /// API 2026-12 — chapitres par mois (`YYYY-MM`), 12 mois.
+  final Map<String, int> chaptersPerMonth;
+
+  /// API 2026-12 — lectures par jour de semaine, lundi d'abord (7 valeurs,
+  /// vide sur une ancienne API).
+  final List<int> chaptersByWeekday;
+
+  /// API 2026-12 — séries les plus lues (max 5).
+  final List<TopSeriesDto> topSeries;
+
   const UserStatsDto({
     required this.mangasByStatus,
     required this.totalChaptersRead,
@@ -50,6 +65,10 @@ class UserStatsDto {
     this.genreCounts = const [],
     this.readingHistory = const [],
     this.chaptersPerWeek = const {},
+    this.activity = ReadingActivityDto.empty,
+    this.chaptersPerMonth = const {},
+    this.chaptersByWeekday = const [],
+    this.topSeries = const [],
   });
 
   factory UserStatsDto.fromJson(Map<String, dynamic> json) {
@@ -82,6 +101,17 @@ class UserStatsDto {
       chaptersPerWeek:
           (json['chaptersPerWeek'] as Map<String, dynamic>? ?? {})
               .map((k, v) => MapEntry(k, (v as num?)?.toInt() ?? 0)),
+      activity: ReadingActivityDto.fromJson(
+          json['activity'] as Map<String, dynamic>?),
+      chaptersPerMonth:
+          (json['chaptersPerMonth'] as Map<String, dynamic>? ?? {})
+              .map((k, v) => MapEntry(k, (v as num?)?.toInt() ?? 0)),
+      chaptersByWeekday: (json['chaptersByWeekday'] as List<dynamic>? ?? [])
+          .map((e) => (e as num?)?.toInt() ?? 0)
+          .toList(),
+      topSeries: (json['topSeries'] as List<dynamic>? ?? [])
+          .map((e) => TopSeriesDto.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 
@@ -97,6 +127,10 @@ class UserStatsDto {
         'genreCounts': genreCounts.map((g) => g.toJson()).toList(),
         'readingHistory': readingHistory.map((h) => h.toJson()).toList(),
         'chaptersPerWeek': chaptersPerWeek,
+        'activity': activity.toJson(),
+        'chaptersPerMonth': chaptersPerMonth,
+        'chaptersByWeekday': chaptersByWeekday,
+        'topSeries': topSeries.map((t) => t.toJson()).toList(),
       };
 }
 

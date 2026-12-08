@@ -54,6 +54,7 @@ class _LibraryBlocViewState extends State<LibraryBlocView> {
     ReadingStatus.completed: true,
   };
   static bool? _cachedViewMode;
+  static const Key _listSlot = ValueKey<String>('library-list-slot');
   bool _isCardView = false;
   String _searchQuery = '';
   bool _showDownloadedOnly = false;
@@ -172,6 +173,8 @@ class _LibraryBlocViewState extends State<LibraryBlocView> {
               isCardView: _isCardView,
               onToggleDownloadedFilter: _toggleDownloadedOnly,
               onOpenDownloads: _openDownloads,
+              onOpenCalendar: () => context.push('/release-calendar'),
+              openCalendarTooltip: l10n?.releaseCalendarTitle,
               onToggleView: () {
                 setState(() {
                   _isCardView = !_isCardView;
@@ -258,7 +261,10 @@ class _LibraryBlocViewState extends State<LibraryBlocView> {
           ),
         if (state.requiresReauth) _reauthBanner(),
         LibraryActionBanner(action: state.action),
-        Expanded(child: _buildList(state.mangas)),
+        // Clé : l'apparition d'un bandeau (action en cours, hors ligne)
+        // décale la liste dans la colonne — sans elle, la liste était
+        // recréée et repartait du haut au retour d'une fiche.
+        Expanded(key: _listSlot, child: _buildList(state.mangas)),
       ],
     );
   }
@@ -283,7 +289,10 @@ class _LibraryBlocViewState extends State<LibraryBlocView> {
             ),
           ),
         if (state.requiresReauth) _reauthBanner(),
-        Expanded(child: _buildList(state.mangas)),
+        // Clé : l'apparition d'un bandeau (action en cours, hors ligne)
+        // décale la liste dans la colonne — sans elle, la liste était
+        // recréée et repartait du haut au retour d'une fiche.
+        Expanded(key: _listSlot, child: _buildList(state.mangas)),
       ],
     );
   }

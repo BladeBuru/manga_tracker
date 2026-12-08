@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:html/parser.dart';
 import 'package:mangatracker/features/manga/helpers/detail_hero_layout.dart';
 import 'package:mangatracker/core/components/refreshable_manga_image.dart';
@@ -130,6 +129,32 @@ class _DetailBlocViewContentState extends State<_DetailBlocViewContent> {
   List<MangaRecommendationView>? _mangaRecommendationsCache;
   String? customLink;
   int lastReadChapters = -1;
+
+  /// Retour au premier plan (application, ou onglet du navigateur sur le
+  /// web) : la progression a pu avancer ailleurs — lecture sur un autre
+  /// appareil, ou dans l'onglet ouvert par « Lire en ligne » sur le web, où
+  /// le lecteur intégré n'existe pas. Sans ça, il fallait F5 ou tirer pour
+  /// rafraîchir avant que « Lire en ligne » ouvre le bon chapitre.
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refreshOnResume);
+  }
+
+  void _refreshOnResume() {
+    if (!mounted) return;
+    if (context.read<DetailBloc>().state is DetailLoaded) {
+      widget.onRefreshLibraryState(context);
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -465,11 +490,13 @@ class _DetailBlocViewContentState extends State<_DetailBlocViewContent> {
                           parse(manga.title).documentElement?.text ?? '',
                           textAlign: TextAlign.center,
                           maxLines: 2,
-                          style: GoogleFonts.poppins(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
+                          // Police d'affichage du thème (refonte 2026-12) :
+                          // Poppins était la seule police de l'écran hors
+                          // thème. Blanc conservé : posé sur la jaquette.
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineLarge
+                              ?.copyWith(color: AppColors.onCover),
                         ),
                       ),
                     ),

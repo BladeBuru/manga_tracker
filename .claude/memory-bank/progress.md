@@ -1,6 +1,6 @@
 # Progrès — Manga Tracker Flutter
 
-**Version actuelle** : `0.18.1+34` — **Dernière mise à jour** : 2026-10-13
+**Version actuelle** : `0.19.0+35` — **Dernière mise à jour** : 2026-12-07
 
 ---
 
@@ -22,6 +22,124 @@
 ---
 
 ## ✅ Complété
+
+### 📖 Reprise au bon chapitre + progression visible sur la fiche (2026-12-07)
+
+Branche `fix/reprise-progression` (base `d0d37e1`, v0.19.0). **Non poussée,
+non fusionnée.**
+
+- **Reprise** : « Lire en ligne » ne rouvre plus l'ancien chapitre au retour
+  du lecteur (cause et correction : `known-issues.md`, 2026-12-07). Annonce
+  du lecteur → plancher dans `DetailBloc`, relecture au retour au premier plan.
+- **Progression visible** : `DetailReadingProgress` en tête de la fiche d'un
+  titre en bibliothèque — « Chap. 120 / 150 », barre, « Prochain : 121 » ;
+  total inconnu → « 120 chapitres lus » ; tout lu → « À jour ». Clés
+  `detailProgressCount`, `detailProgressReadCount`, `detailProgressNext`
+  (7 langues).
+- **À valider sur appareil** : lire 120 → 125 sur Android, revenir, vérifier
+  que la fiche affiche « Chap. 124 / … · Prochain : 125 » avant tout
+  rafraîchissement et que « Lire en ligne » ouvre le 125 (126 si « Oui » à
+  la question de fin de chapitre) ; web : progression avancée sur le
+  téléphone, revenir sur l'onglet de la fiche → valeur à jour sans F5.
+
+
+### 🧭 Retour arrière fiable + position conservée au retour (2026-12-07)
+
+Branche `fix/navigation-retour` (depuis `origin/master`, v0.19.0). **Non
+poussée, non fusionnée.**
+
+- **Flèche retour sur toutes les pages hors onglets** : `AppBackButton`
+  montre toujours une flèche ; ouverte par lien direct (rien à dépiler), elle
+  mène au parent logique (`fallback`) au lieu d'une maison méconnaissable.
+  Ajoutée là où elle manquait : `/notifications`, page « adresse inconnue »,
+  pages web de lecture (`/manga/:id/read`, `/read-offline` → fiche).
+- **Plus de connexion empilée** : `push('/login')` (notifications, lecture
+  partagée) ouvrait la connexion PAR-DESSUS l'app avec `PopScope(canPop:
+  false)` → retour bloqué. Remplacé par `goToLogin` / `goToLoginCallback`
+  (rappel différé d'un SnackBar). `/change-password` : retour par `popOrGo`
+  vers `/profile` ; groupes vides : `go('/home')` au lieu de `/` (démarrage).
+- **Position conservée** : `PageStorageKey` sur les listes principales
+  (accueil + carrousels, bibliothèque liste/grille, recherche — clé par
+  requête —, recommandations, « Tout voir », notifications, amis, groupes,
+  boîte de réception, stats, auteur). Bibliothèque : `Expanded` à clé stable
+  (un bandeau « action en cours » / hors ligne recréait la liste → retour en
+  haut après une action faite dans la fiche).
+- Tests : `test/core/router/navigation_back_test.dart` (routeur de test à
+  l'image de l'app : position, fiche → reco → reco, retour Android sur un
+  onglet, lien direct), `navigation_invariants_test.dart` (fils de détente).
+
+
+### 🎨 Refonte visuelle « aniverse » + police des cartes (2026-12-07)
+
+Branche `feat/design-aniverse` (base `origin/master`, v0.19.0). **Non poussée,
+non fusionnée.**
+
+- **Police** : cause trouvée — `titleSmall` / `bodySmall` redéfinis sans
+  famille dans `AppTheme` → titres des cartes en Roboto / police système,
+  ligne d'infos à 10 px ; `JetBrainsMono` jamais déclarée (8 fichiers) ;
+  Poppins sur le détail. Nouvelle `AppTypography` (Freeman affichage +
+  Manrope texte), testée.
+- **Thème** : surfaces empilées, bordures fines, `AppComponentThemes`
+  (boutons/pastilles pilule, navigation, fenêtres, champs…).
+- **Composants** : `MangaCard` découpée (cover / meta / open) et restylée
+  (2:3, pastilles sombres, progression sur la jaquette, appui) ; `MangaRow`,
+  `AppChip`, `AppCard`, `AppListTile`, `CoverBadge`, `HomeSectionHeader`.
+- **Navigation** : `NavigationBar` M3 ; rail latéral ≥ 800 dp.
+- **Responsive** : colonnes calculées (`AppBreakpoints.gridColumns`, 2 à 320 dp),
+  cartes de carrousel adaptées.
+- **Web** : CSP `connect-src` + `fonts.gstatic.com` (polices).
+- **Tests** : `test/core/theme/app_typography_test.dart`,
+  `test/core/components/aniverse_components_test.dart` (320 dp ×1,3 et
+  1024 dp, clair/sombre) ; dossiers touchés verts.
+- **À voir à l'écran** : accueil (carrousels, en-têtes), « Tout voir »,
+  bibliothèque (grille), recherche (rangées), détail (titre), profil ami,
+  recos, barre du bas / rail sur tablette paysage.
+- **Reste** : embarquer les polices en assets (premier lancement hors ligne).
+
+### 📊 Historique complet, chiffres clés, calendrier des sorties (2026-12-07)
+
+Branche `feat/historique-calendrier` (app + API, mêmes noms). **Non poussée,
+non fusionnée. Déployer l'API AVANT l'app** (endpoints nouveaux ; aucun
+endpoint existant modifié, champs de `/user/stats` seulement ajoutés).
+
+- **Historique complet** : `ReadingHistoryService` (`/user/stats/history`,
+  curseur), `ReadingHistoryBloc` (cache page 1 `cached_reading_history`,
+  défilement infini, doublons écartés), `ReadingHistoryGrouping` (pur, par
+  jour local), page `/stats/history` (se reconstruit depuis l'URL), bouton
+  « Voir tout l'historique » dans `StatsHistorySection`.
+- **Stats** : `StatsKeyFiguresSection` (7 j, mois vs mois précédent, série en
+  cours + record, jours actifs + moyenne), `StatsBarChartSection` (12 mois,
+  jours de la semaine ; données préparées par `StatsChartData`, pur),
+  `StatsTopSeriesSection`, genres en barres avec décomptes (`genreCounts`,
+  repli sur les chips si absents).
+- **Calendrier** : feature `release_calendar/` (DTO, service + cache
+  `cached_release_calendar`, bloc, `ReleaseCalendarGrouping` pur, page
+  `/release-calendar`), bouton calendrier dans `LibraryTopBar` (optionnel).
+  Chaque sortie porte « Estimé », la confiance, le rythme et un éventuel
+  retard ; avertissement en tête ; séries sans estimation résumées en bas.
+- **i18n** : 38 clés × 7 langues.
+- **Tests** : `test/features/stats/` (bloc, helpers, DTO, page, chiffres
+  clés), `test/features/release_calendar/` (DTO, tri, bloc, page).
+- **À vérifier sur appareil** : rendu 320 dp / texte ×1,3 des chiffres clés
+  et du calendrier ; calendrier réel une fois l'API déployée et le
+  remplissage nocturne passé (vide avant).
+
+### 📴 Démarrage hors ligne / connexion lente (2026-12-07)
+
+Branche `fix/hors-ligne-demarrage` (base `origin/master`, v0.19.0). **Non
+poussée, non fusionnée.**
+
+- L'app s'ouvre sur l'accueil en < 2 s quel que soit le réseau :
+  `StartupSessionGate` (budget 1,5 s), version / « Quoi de neuf ? » en
+  arrière-plan.
+- `HttpService` : délai 10 s par défaut, 5 s au démarrage (paramètre
+  `timeout` par appel), client injectable.
+- Cache d'abord : fiche (sans `/library/all`), stats, profil, recos.
+- `CoverCacheManager` (2000 couvertures), consentement RGPD retenté.
+- Tests : `http_service_timeout_test`, `startup_session_gate_test`,
+  `app_update_service_timeout_test`, `stats_bloc_offline_test`, cas ajouté
+  dans `detail_bloc_offline_test`. Détail : `known-issues.md`.
+- ⏳ À vérifier sur téléphone (mode avion, connexion bridée).
 
 ### 📖 Lecteur : chapitre lu dans la page + barre du haut progressive (2026-10-13)
 
@@ -817,6 +935,7 @@ Demandée par l'user le 2026-05-18 — **à faire dans une session dédiée**, p
 - ✅ `readChaptersCount` incorrect après suppression → reset explicite
 - ✅ **[2026-08-31]** Mode hors ligne inutilisable (token expiré, token rejeté) → `classifyFailure()` + frontière assouplie + `SessionExpiredException`
 - ✅ **[2026-08-31]** Boucle Cloudflare indéfinie dans le lecteur → bloqueur JS réécrit, `ChallengeAllowlist`, `ChallengeLoopDetector`
+- ✅ **[2026-12-07]** Fiche manga : seule la section du chapitre en cours (dernier lu + 1) est ouverte, elle suit la progression tant que l'utilisateur n'a pas ouvert/fermé de section ; défilement vers elle à l'ouverture. Décision pure `ChapterSectionHelper.sectionIndexToOpen` (testée). L'ancien état persisté des sections (obsolète) n'est plus restauré.
 - ✅ **[2026-08-31]** Progression de lecture perdue hors ligne → `LibraryService.getLibraryEntry` avec repli cache
 
 > Voir `.claude/memory-bank/known-issues.md` pour le détail (et 7 problèmes actifs détectés à l'audit cross-platform de mai 2026).

@@ -82,10 +82,18 @@ class StatsService {
 
   /// Invalide manuellement le cache (à appeler après add/remove/update biblio
   /// pour que la prochaine ouverture de la page stats refasse un fetch).
+  ///
+  /// Seul l'horodatage est effacé : la prochaine lecture repasse par le
+  /// réseau, mais les statistiques restent disponibles hors ligne. Avant
+  /// (2026-12-07), tirer pour rafraîchir sans réseau effaçait le cache
+  /// AVANT l'appel, et l'écran passait à « aucune statistique en cache ».
   Future<void> invalidateCache() async {
-    await _storage.deleteSecureData(_cacheKey);
     await _storage.deleteSecureData(_cacheTimestampKey);
   }
+
+  /// Statistiques en cache, quel que soit leur âge, sans réseau : affichées
+  /// tout de suite à l'ouverture, avant la réponse du serveur.
+  Future<UserStatsDto?> readCachedStats() => _readCacheIgnoringTtl();
 
   Future<UserStatsDto?> _readFreshCache() async {
     final tsRaw = await _storage.readSecureData(_cacheTimestampKey);

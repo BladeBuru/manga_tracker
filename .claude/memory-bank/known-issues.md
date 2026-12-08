@@ -1,8 +1,74 @@
 # Problèmes Connus — Manga Tracker Flutter
 
-**Dernière mise à jour :** Septembre 2026
+**Dernière mise à jour :** 2026-12-07
 
 ---
+
+## ✅ Corrigé le 2026-12-07 — « Lire en ligne » rouvrait l'ancien chapitre (`fix/reprise-progression`)
+
+| Symptôme | Cause racine | Correction |
+|---|---|---|
+| Fiche → « Lire en ligne » ouvre le 120, lecture jusqu'au 125, retour → « Lire en ligne » rouvre le **120** ; il fallait tirer pour rafraîchir (ou F5) | Les lecteurs enregistrent par `LibraryService.saveChapterProgress` (`web_view_io.dart` `_commitIfNeeded`, `offline_reader_view_io.dart` `_commitChapter`), qui ne prévient **personne**. La fiche (`lastReadChapters`, lu dans l'état du bloc) ne l'apprenait que par le `RefreshMangaDetail` lancé au retour (`detail_bloc_view.dart` `_handleReadOnline`), qui part sans attendre les écritures encore en vol (la file `ChapterDetectionQueue` n'est pas vidée à la sortie, et `_applyChapterChange` mesure la page par `evaluateJavascript` sans délai max avant d'enregistrer) ni la file hors ligne / le cache de bibliothèque : il relisait la valeur d'avant la lecture | Le lecteur **annonce** chaque chapitre terminé accepté (`ChapterProgressService.announceFromReader`, `fromReader: true`, aucune écriture). `DetailBloc` l'affiche aussitôt et le garde comme **plancher** des chargements suivants (`_readerFloor`, `_withReaderFloor`) ; une valeur chargée plus avancée l'emporte ; un tap, un retrait ou une correction ailleurs l'effacent. Fiche relue au retour au premier plan (onglet web compris). Tests : `detail_bloc_reader_return_test.dart`, `reader_progress_announce_test.dart` |
+
+### Résiduels connus
+- Hors ligne, une fiche **rouverte** après la lecture (nouveau `DetailBloc`)
+  relit le cache de bibliothèque, que la file hors ligne ne met pas à jour :
+  elle montre la valeur d'avant jusqu'au rejeu. Non traité ici.
+- Web : pas de lecteur intégré (onglet externe), donc aucun suivi automatique ;
+  seule la relecture au retour sur l'onglet rattrape une lecture faite sur un
+  autre appareil.
+
+## ✅ Corrigés le 2026-12-07 — navigation (`fix/navigation-retour`, non fusionnée)
+
+| Symptôme | Cause racine | Correction |
+|---|---|---|
+| « Je ne peux plus revenir en arrière » après « Se reconnecter » (notifications, lecture partagée) | `push('/login')` : la connexion empilée a `PopScope(canPop: false)` | `goToLogin` / `goToLoginCallback` ; fil de détente |
+| Pas de flèche retour sur `/notifications`, la page « adresse inconnue », les pages web de lecture | `AppBar` sans `leading` : rien en lien direct | `AppBackButton` (fallback logique) |
+| Lien direct : une maison au lieu d'une flèche | `AppBackButton` montrait `home_outlined` | Toujours une flèche ; `go(fallback)` |
+| Retour d'une fiche : la bibliothèque repart du haut | Bandeau inséré (action en cours, hors ligne) → `Expanded` décalé → liste recréée sans mémoire | `Expanded` à clé + `PageStorageKey` |
+| Liste rechargée (état « chargement ») pendant la fiche → retour en haut | Aucune `PageStorageKey` | `PageStorageKey` sur les listes principales |
+
+### Résiduels connus
+- Accueil : après « Modifier le profil », `LoadUserInfo` émet
+  `HomePageActionInProgress` (sans recommandations) : la rangée « Pour vous »
+  disparaît un instant. Sa position revient (clé), la hauteur de page saute.
+- Carrousel d'accueil sorti de l'écran : son bloc est recréé avec l'aperçu
+  seul ; la position est rétablie dans la limite de cet aperçu.
+- Lien direct sur une sous-page web (`/home/section/x` ouvert depuis
+  Recherche puis F5) : le retour mène à l'onglet du chemin (Accueil), pas à
+  l'onglet d'origine (inconnu après F5).
+
+## ✅ Corrigés le 2026-12-07 — démarrage hors ligne / connexion lente (`fix/hors-ligne-demarrage`, non fusionnée)
+
+Signalement : « hors connexion ou en très faible connexion, l'app ne veut même
+pas s'ouvrir, elle ne charge pas les données en cache ».
+
+| Symptôme | Cause racine | Correction |
+|---|---|---|
+| App bloquée sur « Chargement… » (connexion lente, wifi captif) | `StartupPage` attendait **en série** avant de naviguer : vérif de version `http.get(version.json)` **sans délai**, puis rafraîchissement de session (15 s), puis « Quoi de neuf ? » (même requête, **sans délai**, refaite après un échec) | `StartupSessionGate` (pur) : budget 1,5 s pour le refresh, puis accueil ; refus tardif → `clearSessionTokens()` (invitation, pas de redirection). Version + « Quoi de neuf ? » en arrière-plan, fenêtres sur le navigateur racine. `AppUpdateService` : délai 6 s, requête partagée, échec non mémorisé |
+| Écrans en chargement sans fin, cache jamais servi | `HttpService` : **aucun** délai sur les requêtes → ni `TimeoutException`, ni repli cache | Délai par défaut 10 s (`HttpService.defaultTimeout`), 5 s pour les appels non essentiels du démarrage (`startupTimeout`, consentement RGPD). `TimeoutException` → `FailureMode.network` (déjà classé) |
+| Fiche en cache invisible tant que le réseau ne répond pas | `DetailBloc` : l'affichage du cache attendait `_enrichWithLibraryInfo` → `GET /library/all` | Enrichissement **cache seul** pour l'affichage immédiat (`LibraryService.getCachedLibraryEntry`) |
+| Stats : spinner puis « aucune statistique en cache » après tirer-pour-rafraîchir hors ligne | Pas de cache affiché d'abord ; `invalidateCache()` **effaçait** les données avant l'appel | Cache affiché d'abord ; l'invalidation n'efface que l'horodatage |
+| Profil en chargement (cache > 7 j) ; infos utilisateur perdues hors ligne | Cache expiré → attente réseau ; `forceRefresh` effaçait le cache **avant** l'appel | Cache servi tout de suite + rafraîchi en arrière-plan ; `forceRefresh` n'efface plus rien avant succès |
+| Recommandations de l'accueil en squelette | Utilisateur puis recos chargés **en série**, cache recos servi seulement s'il a < 2 h | Cache recos affiché d'abord, chargements en parallèle |
+| Couvertures manquantes hors ligne | Cache image par défaut plafonné à **200 fichiers** | `CoverCacheManager` : 2000 fichiers, 60 jours (mobile) |
+| Consentement RGPD jamais revérifié après un échec | Contrôle fait une fois, `null` silencieux | Délai 5 s, retenté au retour au premier plan |
+
+### Résiduels connus, assumés
+- **Refresh token expiré localement + hors ligne** : le garde du routeur
+  (`AuthSession.restore` → `signedOut`) et `StartupPage` envoient toujours à
+  `/login`, même avec un cache. Servir le cache ici demande un nouvel état de
+  session (« jetons morts, cache présent ») : chantier à part.
+- Couvertures déjà en cache dans l'ancien cache par défaut : non reprises par
+  `CoverCacheManager` (re-téléchargées au premier affichage en ligne).
+- Le refresh de session garde 15 s (rotation du refresh token : couper plus
+  tôt une réponse que le serveur a déjà appliquée ferait perdre la session).
+- Le démarrage attend encore, avant `runApp`, l'initialisation des
+  notifications (dont la demande de permission Android 13+ au 1er lancement)
+  et de la tâche de fond : local, pas réseau, non modifié.
+- L'app s'ouvre sur l'accueil, pas sur la « dernière page » visitée.
+- `google_fonts` télécharge la police au premier lancement : non bloquant
+  (police de repli), non modifié.
 
 ## ✅ Corrigés le 2026-10-13 — lecteur (`feat/lecteur-detection-barre`, non fusionnée)
 

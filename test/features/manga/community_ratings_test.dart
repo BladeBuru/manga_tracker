@@ -134,6 +134,9 @@ void main() {
         () => libraryService.getLibraryEntry(any()),
       ).thenAnswer((_) async => null);
       when(
+        () => libraryService.getCachedLibraryEntry(any()),
+      ).thenAnswer((_) async => null);
+      when(
         () => cacheHelper.getOfflineQueue(),
       ).thenAnswer((_) async => <OfflineAction>[]);
       when(

@@ -106,6 +106,14 @@ void main() {
       if (gate != null) await gate.future;
       return entry(read);
     });
+    // Affichage immédiat d'une fiche en cache : lecture du cache seul.
+    when(() => libraryService.getCachedLibraryEntry(any()))
+        .thenAnswer((_) async {
+      final read = libraryRead;
+      final gate = libraryGate;
+      if (gate != null) await gate.future;
+      return entry(read);
+    });
     when(() => libraryService.updateMangaStatus(any(), any()))
         .thenAnswer((_) async => true);
 

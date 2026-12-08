@@ -125,6 +125,7 @@ class _HomeSectionCarouselState extends State<HomeSectionCarousel> {
               child: LibraryOwnedIdsBuilder(
                 builder:
                     (context, ownedMuIds) => _CarouselList(
+                      sectionId: widget.section.id,
                       controller: _scroll,
                       items: items,
                       metrics: widget.metrics,
@@ -144,6 +145,9 @@ class _HomeSectionCarouselState extends State<HomeSectionCarousel> {
 /// Rendu pur du carrousel : cartes puis, le cas echeant, la tuile de pied
 /// (chargement en cours ou reessai).
 class _CarouselList extends StatelessWidget {
+  /// Clé de la position mémorisée : le carrousel sorti de l'écran (ou
+  /// reconstruit au rechargement de l'accueil) revient où il était.
+  final String sectionId;
   final ScrollController controller;
   final List<MangaQuickViewDto> items;
   final HomeLayoutMetrics metrics;
@@ -152,6 +156,7 @@ class _CarouselList extends StatelessWidget {
   final VoidCallback onRetry;
 
   const _CarouselList({
+    required this.sectionId,
     required this.controller,
     required this.items,
     required this.metrics,
@@ -164,6 +169,7 @@ class _CarouselList extends StatelessWidget {
   Widget build(BuildContext context) {
     final count = items.length + (footer == null ? 0 : 1);
     return ListView.builder(
+      key: PageStorageKey<String>('home-carousel:$sectionId'),
       controller: controller,
       scrollDirection: Axis.horizontal,
       itemCount: count,

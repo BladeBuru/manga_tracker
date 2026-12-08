@@ -370,6 +370,17 @@ class LibraryService {
     return null;
   }
 
+  /// Entrée de bibliothèque lue dans le cache **seulement** (aucun réseau) :
+  /// l'affichage immédiat d'une fiche en cache n'attend plus `/library/all`.
+  Future<MangaQuickViewDto?> getCachedLibraryEntry(int muId) async {
+    final library = await _cacheService.getCachedLibrary();
+    if (library == null) return null;
+    for (final manga in library) {
+      if (manga.muId == muId) return manga;
+    }
+    return null;
+  }
+
   /// Récupère la progression lue pour un manga, ou -1 si absent.
   Future<num> getReadChapterByUid(int muId) async {
     final manga = await getLibraryEntry(muId);

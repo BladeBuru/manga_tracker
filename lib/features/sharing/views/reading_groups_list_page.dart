@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mangatracker/core/components/app_count_badge.dart';
 import 'package:mangatracker/core/components/app_empty_state.dart';
 import 'package:mangatracker/core/components/app_error_state.dart';
+import 'package:mangatracker/core/router/auth_redirect.dart';
 import 'package:mangatracker/core/router/route_visibility_listener.dart';
 import 'package:mangatracker/core/service_locator/service_locator.dart';
 import 'package:mangatracker/core/theme/app_colors.dart';
@@ -107,7 +108,7 @@ class _ReadingGroupsScaffold extends StatelessWidget
               }
               if (state is ReadingGroupsLoaded) {
                 if (state.groups.isEmpty) {
-                  return _EmptyView(onAction: () => context.go('/'));
+                  return _EmptyView(onAction: () => context.go(homeLocation));
                 }
                 return _GroupsListBody(groups: state.groups);
               }
@@ -167,6 +168,7 @@ class _GroupsListBodyState extends State<_GroupsListBody>
               .read<ReadingGroupsBloc>()
               .add(const LoadReadingGroups()),
           child: ListView(
+            key: const PageStorageKey<String>('reading-groups'),
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(hPad, AppSpacing.m, hPad, AppSpacing.l),
             children: [

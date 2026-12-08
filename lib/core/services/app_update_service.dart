@@ -38,10 +38,32 @@ class AppUpdateService {
   final Dio _dio = Dio();
   Map<String, dynamic>? _cachedVersionData;
 
-  Future<Map<String, dynamic>?> _fetchAndCacheData() async {
-    if (_cachedVersionData != null) return _cachedVersionData;
+  /// Lecture de `version.json` en cours : la vérification de version et le
+  /// « Quoi de neuf ? » du démarrage partagent la même requête.
+  Future<Map<String, dynamic>?>? _inflight;
+
+  /// Délai maximum de la lecture de `version.json`. Sans lui, une connexion
+  /// très lente laissait la requête pendante sans fin — et le démarrage
+  /// l'attendait (2026-12-07). Un échec n'est pas mémorisé : la lecture
+  /// sera retentée au prochain appel.
+  static const Duration fetchTimeout = Duration(seconds: 6);
+
+  /// Client injectable (tests) ; `null` → `package:http`.
+  final http.Client? _client;
+
+  AppUpdateService({http.Client? client}) : _client = client;
+
+  Future<Map<String, dynamic>?> _fetchAndCacheData() {
+    final cached = _cachedVersionData;
+    if (cached != null) return Future.value(cached);
+    return _inflight ??= _fetchOnce().whenComplete(() => _inflight = null);
+  }
+
+  Future<Map<String, dynamic>?> _fetchOnce() async {
     try {
-      final response = await http.get(Uri.parse(_remoteUrl));
+      final uri = Uri.parse(_remoteUrl);
+      final response =
+          await (_client?.get(uri) ?? http.get(uri)).timeout(fetchTimeout);
       if (response.statusCode == 200) {
         _cachedVersionData = jsonDecode(response.body);
         return _cachedVersionData;
@@ -172,7 +194,10 @@ class AppUpdateService {
       }
 
       _notifier.info('Recherche de la dernière version...');
-      final resp = await http.get(Uri.parse(_latestReleaseUrl), headers: {'Accept': 'application/vnd.github+json'});
+      final resp = await http
+          .get(Uri.parse(_latestReleaseUrl),
+              headers: {'Accept': 'application/vnd.github+json'})
+          .timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) {
         _notifier.error('Impossible de récupérer les infos de release.');
         return;

@@ -6,6 +6,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:mangatracker/core/components/app_back_button.dart';
 
 class OfflineReaderView extends StatelessWidget {
   final int muId;
@@ -22,7 +23,11 @@ class OfflineReaderView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(mangaTitle)),
+      appBar: AppBar(
+        // F5 / lien direct : rien à dépiler → la fiche du manga.
+        leading: AppBackButton(fallback: '/manga/$muId'),
+        title: Text(mangaTitle),
+      ),
       body: const Center(
         child: Padding(
           padding: EdgeInsets.all(24.0),

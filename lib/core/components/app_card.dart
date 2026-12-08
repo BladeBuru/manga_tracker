@@ -52,8 +52,10 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final shape = RoundedRectangleBorder(
-      borderRadius: AppRadius.circularXxxl,
-      side: side ?? BorderSide.none,
+      borderRadius: AppRadius.circularCard,
+      // Bordure fine par défaut (refonte « aniverse », 2026-12) : la carte
+      // se détache du fond sans ombre. `side` explicite reste prioritaire.
+      side: side ?? BorderSide(color: scheme.outlineVariant),
     );
     final card = Card(
       elevation: 0,
@@ -64,7 +66,7 @@ class AppCard extends StatelessWidget {
     );
     if (onTap == null) return card;
     return InkWell(
-      borderRadius: AppRadius.circularXxxl,
+      borderRadius: AppRadius.circularCard,
       onTap: onTap,
       child: card,
     );
@@ -83,6 +85,7 @@ class _AppCardTonalPrimary extends StatelessWidget {
       onTap: onTap,
       backgroundColor: scheme.primaryContainer,
       padding: const EdgeInsets.all(20),
+      side: BorderSide.none,
       child: child,
     );
   }

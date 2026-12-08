@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:mangatracker/core/theme/app_typography.dart';
 import 'package:mangatracker/l10n/app_localizations.dart';
 import 'package:mangatracker/core/theme/app_radius.dart';
 
@@ -43,12 +43,8 @@ class RowChapter extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.center,
                   child: Text(line,
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(fontSize: 22),
-                        fontWeight: FontWeight.w500,
-                        fontStyle: FontStyle.normal,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                      )),
+                      style: AppTypography.tabular(theme.textTheme.titleLarge)
+                          .copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 ),
               ),
               Expanded(
@@ -63,10 +59,8 @@ class RowChapter extends StatelessWidget {
                           final l10n = AppLocalizations.of(context);
                           return Text(
                             l10n?.chapter ?? "Chapter",
-                            style: GoogleFonts.poppins(
-                              textStyle: const TextStyle(fontSize: 16),
-                              fontWeight: FontWeight.w400,
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                           );
                         },

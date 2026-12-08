@@ -67,7 +67,8 @@ class _GoogleAuthWebViewState extends State<GoogleAuthWebView> {
 
     // Polling toutes les 500ms pour détecter les tokens postMessage
     _pollTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
-      final result = readGoogleAuthResult();
+      // Seuls les jetons envoyés par la page de retour de l'API sont acceptés.
+      final result = readGoogleAuthResult(Uri.parse(widget.oauthUrl));
       if (result != null) {
         _pollTimer?.cancel();
         if (mounted) {

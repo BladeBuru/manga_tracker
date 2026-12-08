@@ -165,27 +165,14 @@ class MangaRow extends StatelessWidget {
         // (au lieu de 20) pour des résultats plus denses, plus design.
         padding: const EdgeInsets.only(bottom: _rowGap),
         child: Container(
+          // Refonte « aniverse » (2026-12) : surface empilée du thème
+          // (surfaceContainerLow) + bordure fine, sans ombre.
           decoration: BoxDecoration(
-            // **Refactor V1 "Refined Classic"** : surface blanche/dsSurfaceDark
-            // + hairline border 1px au lieu d'une lourde ombre double Material
-            // 3. Cohérent avec ProfileEditSection / InboxShareTile / etc.
-            color: Theme.of(context).brightness == Brightness.dark
-                ? AppColors.dsSurfaceDark
-                : Colors.white,
-            borderRadius: AppRadius.circularXxxl, // 16, comme cards V1
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            borderRadius: AppRadius.circularCard,
             border: Border.all(
-              color: AppColors.dsHairline(Theme.of(context).brightness),
-              width: 1,
+              color: Theme.of(context).colorScheme.outlineVariant,
             ),
-            boxShadow: Theme.of(context).brightness == Brightness.dark
-                ? null
-                : const [
-                    BoxShadow(
-                      color: Color(0x0A140A0A), // rgba(20,10,10,0.04)
-                      blurRadius: 2,
-                      offset: Offset(0, 1),
-                    ),
-                  ],
           ),
           clipBehavior: Clip.antiAlias,
           child: IntrinsicHeight(
@@ -194,8 +181,8 @@ class MangaRow extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(AppRadius.xxxl),
-                    bottomLeft: Radius.circular(AppRadius.xxxl),
+                    topLeft: Radius.circular(AppRadius.card),
+                    bottomLeft: Radius.circular(AppRadius.card),
                   ),
                   child: Stack(
                     children: [
@@ -226,14 +213,7 @@ class MangaRow extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: Theme.of(context).colorScheme.error,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.3),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
+                              borderRadius: AppRadius.circularFull,
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -247,10 +227,9 @@ class MangaRow extends StatelessWidget {
                                   const SizedBox(width: 2),
                                   Text(
                                     newChaptersCount.toString(),
-                                    style: TextStyle(
+                                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                       color: Theme.of(context).colorScheme.onError,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ],
@@ -274,9 +253,7 @@ class MangaRow extends StatelessWidget {
                           overflow: TextOverflow.fade,
                           maxLines: 1,
                           softWrap: false,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.titleSmall,
                         ),
                         // Affiche le titre alternatif qui matche la recherche
                         // (ex: "Naruto" affiché sous "ナルト" si l'user cherche "Naruto")
@@ -286,10 +263,9 @@ class MangaRow extends StatelessWidget {
                             parseFragment(_matchedAlias()!).text!,
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
-                            style: TextStyle(
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontStyle: FontStyle.italic,
-                              fontSize: 12,
-                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.85),
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
                         ],
@@ -297,10 +273,8 @@ class MangaRow extends StatelessWidget {
                         Text(
                           mangaAuthor,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                            fontWeight: FontWeight.w300,
-                          ),
+                          maxLines: 1,
+                          style: Theme.of(context).textTheme.bodySmall,
                         ),
                         if (lastChapter != null) ...[
                           const SizedBox(height: 7),
@@ -319,13 +293,12 @@ class MangaRow extends StatelessWidget {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.star, color: Theme.of(context).colorScheme.primary, size: 14),
+                            Icon(Icons.star_rounded, color: Theme.of(context).colorScheme.primary, size: 14),
                             const SizedBox(width: 2),
                             Text(
                               rating!,
                               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
@@ -371,7 +344,7 @@ class MangaRow extends StatelessWidget {
         : formattedTotal;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: AppRadius.circularFull,
         color: AppColors.dsRedSoft(Theme.of(context).brightness),
       ),
       child: Padding(
@@ -379,8 +352,8 @@ class MangaRow extends StatelessWidget {
         child: Text(
           text,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 11,
+          maxLines: 1,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
             fontWeight: FontWeight.w700,
             color: Theme.of(context).colorScheme.primary,
           ),

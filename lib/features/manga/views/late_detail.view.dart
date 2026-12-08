@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:mangatracker/core/router/app_router.dart' show AuthorPageExtras;
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/notifier/notifier.dart';
@@ -13,6 +12,7 @@ import '../dto/season_chapter.dto.dart';
 import '../helpers/chapter_section.helper.dart';
 import '../widgets/detail_chapter_section.dart';
 import '../widgets/detail_info_card.dart';
+import '../widgets/detail_reading_progress.dart';
 import '../widgets/report_chapters_dialog.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -103,138 +103,84 @@ class _LateDetailViewState extends State<LateDetailView> {
   final Notifier _notifier = getIt<Notifier>();
   int? _pendingChapterUpdate; // Pour tracker la mise à jour en cours
 
-  // État d'ouverture des sections
-  Map<String, bool> _expandedSections = {};
+  // Ouverture des sections de chapitres : tant que l'utilisateur n'a rien
+  // touché, seule la section du chapitre en cours (dernier lu + 1) est
+  // ouverte et elle suit la progression. Dès qu'il ouvre/ferme une section,
+  // son choix (_manualSections) prime pour la durée de la fiche.
+  Map<String, bool>? _manualSections;
+  final GlobalKey _currentSectionKey = GlobalKey();
+  bool _didScrollToCurrent = false;
   bool _associatedExpanded = false;
-  bool _isStateLoaded = false;
 
   @override
   void initState() {
     super.initState();
     _currentReadCount = widget.readChapters;
-    _loadExpandedState();
+    _loadAssociatedState();
   }
 
-  Future<void> _loadExpandedState() async {
+  Future<void> _loadAssociatedState() async {
     final prefs = await SharedPreferences.getInstance();
-    final key = 'manga_${widget.muId}_expanded_seasons';
-    final jsonString = prefs.getString(key);
-
-    if (jsonString != null) {
-      try {
-        final Map<String, dynamic> data = jsonDecode(jsonString);
-        final expandedList =
-            (data['expandedSeasons'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            [];
-
-        setState(() {
-          // Initialiser toutes les sections comme fermées
-          _expandedSections = {};
-          // Marquer celles sauvegardées comme ouvertes
-          for (final season in expandedList) {
-            _expandedSections[season] = true;
-          }
-          _associatedExpanded = data['associatedExpanded'] ?? false;
-          _isStateLoaded = true;
-        });
-      } catch (e) {
-        debugPrint('Erreur lors du chargement de l\'état: $e');
-        _initializeExpandedState();
-      }
-    } else {
-      // Pas de sauvegarde, déterminer l'état initial
-      _initializeExpandedState();
+    final jsonString = prefs.getString('manga_${widget.muId}_expanded_seasons');
+    if (jsonString == null) return;
+    try {
+      final data = jsonDecode(jsonString) as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() => _associatedExpanded = data['associatedExpanded'] == true);
+    } catch (e) {
+      debugPrint("Erreur lors du chargement de l'état: $e");
     }
-  }
-
-  void _initializeExpandedState() {
-    final totalChapters = widget.mangaTotalChapters?.toInt() ?? 0;
-    final readChapters = widget.readChapters.toInt();
-
-    // Calculer les sections
-    final sections = ChapterSectionHelper.calculateSections(
-      totalChapters: totalChapters,
-      seasonChapters: widget.seasonChapters,
-      bonusChapters: widget.bonusChapters,
-    );
-
-    setState(() {
-      _expandedSections = {};
-
-      if (sections.isNotEmpty) {
-        // Trouver la section contenant le dernier chapitre lu
-        final currentSection = ChapterSectionHelper.findSectionForChapter(
-          readChapters > 0 ? readChapters : 1,
-          sections,
-        );
-
-        if (currentSection != null) {
-          // Ouvrir la section actuelle
-          _expandedSections[currentSection] = true;
-
-          // Fermer les sections précédentes (si on est dans une saison supérieure)
-          final currentIndex = sections.indexWhere(
-            (s) => s.title == currentSection,
-          );
-          if (currentIndex > 0) {
-            // Fermer toutes les sections avant la section actuelle
-            for (int i = 0; i < currentIndex; i++) {
-              _expandedSections[sections[i].title] = false;
-            }
-          }
-        }
-      }
-
-      _isStateLoaded = true;
-    });
   }
 
   Future<void> _saveExpandedState() async {
     final prefs = await SharedPreferences.getInstance();
     final key = 'manga_${widget.muId}_expanded_seasons';
-
-    final expandedList =
-        _expandedSections.entries
-            .where((e) => e.value)
-            .map((e) => e.key)
-            .toList();
-
-    final data = {
-      'expandedSeasons': expandedList,
-      'associatedExpanded': _associatedExpanded,
-    };
-
-    await prefs.setString(key, jsonEncode(data));
+    await prefs.setString(
+      key,
+      jsonEncode({'associatedExpanded': _associatedExpanded}),
+    );
   }
 
-  void _handleSectionExpansion(String sectionTitle, bool isExpanded) {
+  /// Titres des sections ouvertes : choix manuel s'il existe, sinon la
+  /// section du chapitre en cours.
+  bool _isSectionOpen(List<ChapterSection> sections, int index) {
+    final manual = _manualSections;
+    if (manual != null) return manual[sections[index].title] ?? false;
+    return index ==
+        ChapterSectionHelper.sectionIndexToOpen(
+          sections,
+          _currentReadCount ?? 0,
+        );
+  }
+
+  void _handleSectionExpansion(
+    List<ChapterSection> sections,
+    String sectionTitle,
+    bool isExpanded,
+  ) {
     setState(() {
-      _expandedSections[sectionTitle] = isExpanded;
-
-      // Si on ouvre une section, fermer les sections plus récentes (qui sont au-dessus dans l'affichage inversé)
-      if (isExpanded) {
-        final sections = ChapterSectionHelper.calculateSections(
-          totalChapters: widget.mangaTotalChapters?.toInt() ?? 0,
-          seasonChapters: widget.seasonChapters,
-          bonusChapters: widget.bonusChapters,
-        );
-        final reversedSections = sections.reversed.toList();
-
-        final currentIndex = reversedSections.indexWhere(
-          (s) => s.title == sectionTitle,
-        );
-        if (currentIndex != -1 && currentIndex > 0) {
-          // Fermer toutes les sections plus récentes (au-dessus dans l'affichage)
-          for (int i = 0; i < currentIndex; i++) {
-            _expandedSections[reversedSections[i].title] = false;
-          }
-        }
-      }
-      // Si on ferme une section, on ne fait rien de spécial
+      _manualSections ??= {
+        for (int i = 0; i < sections.length; i++)
+          sections[i].title: _isSectionOpen(sections, i),
+      };
+      _manualSections![sectionTitle] = isExpanded;
     });
-    _saveExpandedState();
+  }
+
+  /// Au premier affichage, amène la section en cours à l'écran.
+  void _scrollToCurrentSection() {
+    if (_didScrollToCurrent) return;
+    _didScrollToCurrent = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _currentSectionKey.currentContext;
+      if (!mounted || ctx == null) return;
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOutCubic,
+        alignment: 0.1,
+      );
+    });
   }
 
   void _handleAssociatedExpansion(bool isExpanded) {
@@ -267,9 +213,7 @@ class _LateDetailViewState extends State<LateDetailView> {
     final l10n = AppLocalizations.of(context);
     final title = Text(
       headerTitle,
-      style: GoogleFonts.poppins(
-        textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-      ),
+      style: Theme.of(context).textTheme.titleLarge,
     );
     if (!widget.inLibrary) return title;
     final report = TextButton.icon(
@@ -337,10 +281,15 @@ class _LateDetailViewState extends State<LateDetailView> {
           _buildChaptersHeader(context, headerTitle, total),
           const SizedBox(height: AppSpacing.s),
           ...reversedSections.map((section) {
-            final isExpanded =
-                _isStateLoaded
-                    ? (_expandedSections[section.title] ?? false)
-                    : false;
+            final index = sections.indexOf(section);
+            final isExpanded = _isSectionOpen(sections, index);
+            final isCurrent =
+                index ==
+                ChapterSectionHelper.sectionIndexToOpen(
+                  sections,
+                  _currentReadCount ?? 0,
+                );
+            if (isCurrent) _scrollToCurrentSection();
             final chapterCount = section.endChapter - section.startChapter + 1;
             final readCount =
                 section.chapterNumbers
@@ -348,6 +297,7 @@ class _LateDetailViewState extends State<LateDetailView> {
                     .length;
 
             return DetailChapterSection(
+              key: isCurrent ? _currentSectionKey : null,
               title: section.title,
               chapterNumbers: section.chapterNumbers,
               totalCount: chapterCount,
@@ -356,8 +306,11 @@ class _LateDetailViewState extends State<LateDetailView> {
               currentReadCount: _currentReadCount ?? 0,
               isSaving: _isSaving,
               onExpansionChanged:
-                  (expanded) =>
-                      _handleSectionExpansion(section.title, expanded),
+                  (expanded) => _handleSectionExpansion(
+                    sections,
+                    section.title,
+                    expanded,
+                  ),
               onChapterTap:
                   (chapNum) => _handleSaveChapter(widget.muId, chapNum),
             );
@@ -581,6 +534,13 @@ class _LateDetailViewState extends State<LateDetailView> {
             SharedReadingSection(muId: int.tryParse(widget.muId) ?? 0),
             // « Recommandé par Léa : « message » » si un ami me l'a envoyé.
             ReceivedShareBanner(muId: int.tryParse(widget.muId) ?? 0),
+            // « Chap. 120 / 150 · Prochain : 121 » : où j'en suis, d'un coup
+            // d'œil (suit les taps sur les chapitres, affichage anticipé).
+            if (widget.inLibrary)
+              DetailReadingProgress(
+                readChapters: _currentReadCount?.toInt() ?? 0,
+                totalChapters: total,
+              ),
             // Informations principales V1 (chapitres · note · statut · année ·
             // auteur · artiste) regroupées dans une seule card hairline avec
             // rows label-uppercase / valeur. Remplace l'ancienne grille 6-cells
@@ -645,13 +605,7 @@ class _LateDetailViewState extends State<LateDetailView> {
                         final l10n = AppLocalizations.of(context);
                         return Text(
                           l10n?.associatedNames ?? 'Noms associés',
-                          style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
+                          style: Theme.of(context).textTheme.titleMedium,
                         );
                       },
                     ),
@@ -738,10 +692,7 @@ class _LateDetailViewState extends State<LateDetailView> {
                     final l10n = AppLocalizations.of(context);
                     return Text(
                       l10n?.synopsis ?? 'Synopsis',
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(fontSize: 18),
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: Theme.of(context).textTheme.titleLarge,
                     );
                   },
                 ),

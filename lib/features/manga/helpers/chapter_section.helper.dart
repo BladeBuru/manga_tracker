@@ -125,5 +125,26 @@ class ChapterSectionHelper {
     }
     return null;
   }
+
+  /// Index (dans [sections], ordre croissant) de la section à ouvrir : celle
+  /// qui contient le chapitre en cours (dernier lu + 1).
+  ///
+  /// - rien lu (ou valeur négative) : la première section ;
+  /// - tout lu (le prochain chapitre dépasse la dernière section) : la dernière ;
+  /// - aucune section : `null`.
+  static int? sectionIndexToOpen(
+    List<ChapterSection> sections,
+    num lastReadChapter,
+  ) {
+    if (sections.isEmpty) return null;
+    final lastRead = lastReadChapter > 0 ? lastReadChapter.floor() : 0;
+    final next = lastRead + 1;
+    for (int i = 0; i < sections.length; i++) {
+      if (next >= sections[i].startChapter && next <= sections[i].endChapter) {
+        return i;
+      }
+    }
+    return next < sections.first.startChapter ? 0 : sections.length - 1;
+  }
 }
 
